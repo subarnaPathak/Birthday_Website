@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * BIRTHDAY KEEPSAKE STORYBOOK — APPLICATION LOGIC
+ * SECRETBOOK — APPLICATION LOGIC
  * ============================================================================
  */
 (() => {
@@ -13,20 +13,22 @@
   }
 
   const STORAGE_KEYS = {
-    NOTES: "birthday_keepsake_notes_v1",
-    VIDEOS: "birthday_keepsake_videos_v1",
-    SFX_MUTED: "birthday_keepsake_sfx_muted_v1"
+    SFX_MUTED: "secretbook_sfx_muted_v1",
+    NOTE_REACTIONS: "secretbook_note_reactions_v1",
+    BG_THEME: "secretbook_bg_theme_v1"
   };
 
   const PAGE_META = {
     1: "Cover & Candles",
     2: "Birthday Letter",
-    3: "Memories",
-    4: "Videos & Wishes"
+    3: "Favourite Photos",
+    4: "Best Videos & Notes"
   };
 
+  const PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "svg"];
+
   // ==========================================================================
-  // UTILITIES
+  // UTILITIES & AUTO-RESOLVING MEDIA HELPERS
   // ==========================================================================
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -55,13 +57,50 @@
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
 
-  function attachImageFallback(imgEl, label) {
-    if (!imgEl) return;
-    imgEl.addEventListener("error", () => {
-      if (imgEl.dataset.fallbackApplied) return;
-      imgEl.dataset.fallbackApplied = "1";
-      imgEl.src = makeFallbackSvgDataUri(label || imgEl.alt);
-    });
+  /**
+   * Probes basePath with .jpg, .jpeg, .png, .webp first, then falls back to .svg.
+   * Calls onResolved(resolvedSrc) and updates imgEl.src cleanly.
+   */
+  function resolveImageSource(imgEl, basePath, label, onResolved) {
+    if (!basePath) {
+      const uri = makeFallbackSvgDataUri(label);
+      if (imgEl) imgEl.src = uri;
+      onResolved?.(uri);
+      return;
+    }
+
+    // If caller passed a direct extension, use it with SVG fallback
+    if (/\.(jpg|jpeg|png|webp|svg|gif)$/i.test(basePath)) {
+      if (imgEl) {
+        imgEl.src = basePath;
+        imgEl.addEventListener("error", () => {
+          if (imgEl.dataset.fallbackApplied) return;
+          imgEl.dataset.fallbackApplied = "1";
+          imgEl.src = makeFallbackSvgDataUri(label);
+        });
+      }
+      onResolved?.(basePath);
+      return;
+    }
+
+    let idx = 0;
+    const tryNext = () => {
+      if (idx >= PHOTO_EXTENSIONS.length) {
+        const uri = makeFallbackSvgDataUri(label);
+        if (imgEl) imgEl.src = uri;
+        onResolved?.(uri);
+        return;
+      }
+      const candidate = `${basePath}.${PHOTO_EXTENSIONS[idx++]}`;
+      const probe = new Image();
+      probe.onload = () => {
+        if (imgEl) imgEl.src = candidate;
+        onResolved?.(candidate);
+      };
+      probe.onerror = tryNext;
+      probe.src = candidate;
+    };
+    tryNext();
   }
 
   let toastTimer = null;
@@ -88,7 +127,6 @@
     let volume = typeof CFG.music?.defaultVolume === "number" ? CFG.music.defaultVolume : 0.45;
     let currentTrackIndex = 0;
 
-    // Gentle Happy Birthday celesta melody [freqHz, durationBeats]
     const BIRTHDAY_MELODY = [
       [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [349.23, 1], [329.63, 2],
       [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [392.0, 1], [349.23, 2],
@@ -96,7 +134,6 @@
       [466.16, 0.75], [466.16, 0.25], [440.0, 1], [349.23, 1], [392.0, 1], [349.23, 2.2]
     ];
 
-    // Warm pentatonic starlight notes
     const STARLIGHT_NOTES = [293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 440.0];
 
     function ensureContext() {
@@ -136,7 +173,6 @@
       playTone(freq, duration, type, gainLevel, delay);
     }
 
-    // Subtle Sound Effects
     function playKeyClick() {
       playSfxTone(580, 0.05, "triangle", 0.12);
     }
@@ -156,17 +192,17 @@
       if (sfxMuted) return;
       const ac = ensureContext();
       if (!ac) return;
-      const bufferSize = Math.floor(ac.sampleRate * 0.14);
+      const bufferSize = Math.floor(ac.sampleRate * 0.16);
       const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize) * 0.25;
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize) * 0.28;
       }
       const noise = ac.createBufferSource();
       noise.buffer = buffer;
       const filter = ac.createBiquadFilter();
       filter.type = "bandpass";
-      filter.frequency.value = 1400;
+      filter.frequency.value = 1450;
       const g = ac.createGain();
       g.gain.value = 0.28;
       noise.connect(filter);
@@ -216,7 +252,11 @@
       });
     }
 
-    // Background Music Playback
+    function playPopChime() {
+      playSfxTone(660, 0.1, "sine", 0.11, 0);
+      playSfxTone(880, 0.14, "sine", 0.11, 0.05);
+    }
+
     function stopAllMusic() {
       if (htmlAudio) {
         htmlAudio.pause();
@@ -242,8 +282,7 @@
         playTone(freq, beats * 0.55, "sine", 0.14, 0);
         playTone(freq * 0.5, beats * 0.6, "triangle", 0.05, 0);
         synthStep++;
-        const ms = beats * 460;
-        synthInterval = setTimeout(stepBirthday, ms);
+        synthInterval = setTimeout(stepBirthday, beats * 460);
       };
 
       const stepStarlight = () => {
@@ -306,11 +345,8 @@
     }
 
     function togglePlay() {
-      if (isPlaying) {
-        stopAllMusic();
-      } else {
-        playCurrentTrack();
-      }
+      if (isPlaying) stopAllMusic();
+      else playCurrentTrack();
     }
 
     function setVolume(val) {
@@ -318,9 +354,7 @@
       if (masterGain && ctx) {
         masterGain.gain.setTargetAtTime(volume, ctx.currentTime, 0.04);
       }
-      if (htmlAudio) {
-        htmlAudio.volume = volume;
-      }
+      if (htmlAudio) htmlAudio.volume = volume;
     }
 
     function toggleSfxMute() {
@@ -342,11 +376,7 @@
       }
       if (track) {
         $("#musicTrackTitle").textContent = track.title;
-        if (customSub) {
-          $("#musicTrackSub").textContent = customSub;
-        } else {
-          $("#musicTrackSub").textContent = isPlaying ? (track.artist || "Playing") : "Paused";
-        }
+        $("#musicTrackSub").textContent = customSub || (isPlaying ? (track.artist || "Playing") : "Paused");
       }
     }
 
@@ -394,9 +424,7 @@
       playCandleLight,
       playCelebration,
       playSecretReveal,
-      ensurePlayingIfIdle: () => {
-        if (!isPlaying) playCurrentTrack();
-      }
+      playPopChime
     };
   })();
 
@@ -490,10 +518,7 @@
       AudioSystem.playUnlockChime();
       launchConfetti(65);
 
-      setTimeout(() => {
-        $("#passlockGate").classList.add("is-unlocking");
-      }, 360);
-
+      setTimeout(() => $("#passlockGate").classList.add("is-unlocking"), 360);
       setTimeout(() => {
         $("#passlockGate").hidden = true;
         const shell = $("#storybookShell");
@@ -544,9 +569,7 @@
       AudioSystem.playKeyClick();
       entered += d;
       renderDots();
-      if (entered.length === passcode.length) {
-        checkCode();
-      }
+      if (entered.length === passcode.length) checkCode();
     }
 
     function handleBackspace() {
@@ -565,9 +588,9 @@
     }
 
     function init() {
-      $("#gateBadge").textContent = CFG.gate?.badge || "Keepsake Vault";
-      $("#gateTitle").textContent = CFG.gate?.title || "A Birthday Storybook";
-      $("#gateSubtitle").textContent = CFG.gate?.subtitle || "Enter the secret combination to unseal your book.";
+      $("#gateBadge").textContent = CFG.gate?.badge || "Secretbook Vault";
+      $("#gateTitle").textContent = CFG.gate?.title || "Secretbook";
+      $("#gateSubtitle").textContent = CFG.gate?.subtitle || "Enter the secret combination to unseal your Secretbook.";
       $("#hintBox").textContent = CFG.passcodeHint || "No hint configured.";
 
       const demoBtn = $("#demoUnlockBtn");
@@ -602,13 +625,9 @@
 
       document.addEventListener("keydown", (e) => {
         if (!locked) return;
-        if (/^[0-9]$/.test(e.key)) {
-          handleDigit(e.key);
-        } else if (e.key === "Backspace") {
-          handleBackspace();
-        } else if (e.key === "Escape") {
-          handleClear();
-        }
+        if (/^[0-9]$/.test(e.key)) handleDigit(e.key);
+        else if (e.key === "Backspace") handleBackspace();
+        else if (e.key === "Escape") handleClear();
       });
 
       renderDots();
@@ -618,55 +637,151 @@
   })();
 
   // ==========================================================================
-  // 2. BOOK NAVIGATION (DESKTOP SPREAD / MOBILE SINGLE PAGE)
+  // 2. BOOK PAGE-FLIP NAVIGATION (SPINE-HINGED 3D PHYSICAL BOOK FLIP)
   // ==========================================================================
   const BookNav = (() => {
     let currentPage = 1;
+    let isFlipping = false;
+    let flipCleanupTimer = null;
     const totalPages = 4;
 
-    function goToPage(nextPage, playSound = true) {
-      const target = Math.max(1, Math.min(totalPages, Number(nextPage)));
-      if (target === currentPage) return;
+    function stripIds(node) {
+      if (!node) return node;
+      if (node.removeAttribute) node.removeAttribute("id");
+      node.querySelectorAll?.("[id]").forEach((el) => el.removeAttribute("id"));
+      return node;
+    }
 
-      const dir = target > currentPage ? "anim-next" : "anim-prev";
-      currentPage = target;
-      if (playSound) AudioSystem.playPageTurn();
-
-      $$(".book-page").forEach((pageEl) => {
-        const num = Number(pageEl.dataset.page);
-        pageEl.classList.remove("is-active", "anim-next", "anim-prev");
-        if (num === currentPage) {
-          pageEl.classList.add("is-active", dir);
-        }
-      });
-
-      $$(".page-tab").forEach((tab) => {
-        tab.classList.toggle("is-active", Number(tab.dataset.goto) === currentPage);
-      });
-
-      $$(".page-dot").forEach((dot) => {
-        dot.classList.toggle("is-active", Number(dot.dataset.goto) === currentPage);
-      });
+    function syncControls() {
+      const label = `Page ${currentPage} of ${totalPages} • ${PAGE_META[currentPage]}`;
+      $("#pageIndicatorText").textContent = label;
+      $("#topbarChapterBadge").textContent = label;
 
       $("#prevPageBtn").disabled = currentPage === 1;
       $("#nextPageBtn").disabled = currentPage === totalPages;
-      $("#pageIndicatorText").textContent = `Page ${currentPage} of ${totalPages} • ${PAGE_META[currentPage]}`;
+      $("#flipCornerPrev").disabled = currentPage === 1;
+      $("#flipCornerNext").disabled = currentPage === totalPages;
 
-      if (window.innerWidth < 960) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      $$(".page-dot").forEach((dot) => {
+        dot.classList.toggle("is-active", Number(dot.dataset.dot) === currentPage);
+      });
+    }
+
+    function flipToPage(nextPage, playSound = true) {
+      const target = Math.max(1, Math.min(totalPages, Number(nextPage)));
+      if (target === currentPage || isFlipping) return;
+
+      const isForward = target > currentPage;
+      const oldPageEl = $(`.book-page[data-page="${currentPage}"]`);
+      const newPageEl = $(`.book-page[data-page="${target}"]`);
+      const overlay = $("#bookFlipOverlay");
+
+      currentPage = target;
+      if (playSound) AudioSystem.playPageTurn();
+      syncControls();
+
+      if (!overlay || !oldPageEl || !newPageEl) {
+        $$(".book-page").forEach((p) => p.classList.toggle("is-active", Number(p.dataset.page) === currentPage));
+        return;
+      }
+
+      isFlipping = true;
+      clearTimeout(flipCleanupTimer);
+      overlay.innerHTML = "";
+
+      const isDesktopSpread = window.innerWidth >= 960;
+
+      if (isDesktopSpread) {
+        const oldLeft = oldPageEl.querySelector(".spread-left");
+        const oldRight = oldPageEl.querySelector(".spread-right");
+        const newLeft = newPageEl.querySelector(".spread-left");
+        const newRight = newPageEl.querySelector(".spread-right");
+
+        // Underlying static half that waits until the swinging leaf lands on it
+        const underHalf = document.createElement("div");
+        underHalf.className = "flip-face";
+        underHalf.style.position = "absolute";
+        underHalf.style.top = "0";
+        underHalf.style.bottom = "0";
+        underHalf.style.width = "50%";
+        underHalf.style.zIndex = "1";
+
+        const sheet = document.createElement("div");
+        sheet.className = `flip-sheet ${isForward ? "flip-next" : "flip-prev"}`;
+        sheet.style.zIndex = "2";
+
+        const frontFace = document.createElement("div");
+        frontFace.className = "flip-face flip-face-front";
+        const backFace = document.createElement("div");
+        backFace.className = "flip-face flip-face-back";
+
+        if (isForward) {
+          underHalf.style.left = "0";
+          underHalf.style.borderRadius = "18px 0 0 18px";
+          if (oldLeft) underHalf.appendChild(stripIds(oldLeft.cloneNode(true)));
+          if (oldRight) frontFace.appendChild(stripIds(oldRight.cloneNode(true)));
+          if (newLeft) backFace.appendChild(stripIds(newLeft.cloneNode(true)));
+        } else {
+          underHalf.style.left = "50%";
+          underHalf.style.borderRadius = "0 18px 18px 0";
+          if (oldRight) underHalf.appendChild(stripIds(oldRight.cloneNode(true)));
+          if (oldLeft) frontFace.appendChild(stripIds(oldLeft.cloneNode(true)));
+          if (newRight) backFace.appendChild(stripIds(newRight.cloneNode(true)));
+        }
+
+        sheet.appendChild(frontFace);
+        sheet.appendChild(backFace);
+
+        oldPageEl.classList.remove("is-active");
+        newPageEl.classList.add("is-active");
+
+        overlay.appendChild(underHalf);
+        overlay.appendChild(sheet);
+
+        flipCleanupTimer = setTimeout(() => {
+          overlay.innerHTML = "";
+          isFlipping = false;
+        }, 780);
+      } else {
+        // Mobile single-page book flip
+        const sheet = document.createElement("div");
+        sheet.className = `flip-sheet ${isForward ? "flip-next" : "flip-prev"}`;
+        const frontFace = document.createElement("div");
+        frontFace.className = "flip-face flip-face-front";
+        frontFace.style.overflowY = "hidden";
+
+        if (isForward) {
+          frontFace.appendChild(stripIds(oldPageEl.cloneNode(true)));
+          frontFace.firstElementChild?.classList.add("is-active");
+          oldPageEl.classList.remove("is-active");
+          newPageEl.classList.add("is-active");
+        } else {
+          oldPageEl.classList.remove("is-active");
+          newPageEl.classList.add("is-active");
+          frontFace.appendChild(stripIds(newPageEl.cloneNode(true)));
+          frontFace.firstElementChild?.classList.add("is-active");
+        }
+
+        sheet.appendChild(frontFace);
+        overlay.appendChild(sheet);
+
+        flipCleanupTimer = setTimeout(() => {
+          overlay.innerHTML = "";
+          isFlipping = false;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 640);
       }
     }
 
     function init() {
-      $$("[data-goto]").forEach((el) => {
-        el.addEventListener("click", () => goToPage(el.dataset.goto));
-      });
-      $("#prevPageBtn")?.addEventListener("click", () => goToPage(currentPage - 1));
-      $("#nextPageBtn")?.addEventListener("click", () => goToPage(currentPage + 1));
+      $("#prevPageBtn")?.addEventListener("click", () => flipToPage(currentPage - 1));
+      $("#nextPageBtn")?.addEventListener("click", () => flipToPage(currentPage + 1));
+      $("#flipCornerPrev")?.addEventListener("click", () => flipToPage(currentPage - 1));
+      $("#flipCornerNext")?.addEventListener("click", () => flipToPage(currentPage + 1));
 
-      $("#prevPageBtn").disabled = true;
+      syncControls();
 
-      // Touch swipe navigation on book stage
+      // Touch swipe to flip pages on mobile/tablet
       let touchStartX = 0;
       let touchStartY = 0;
       const stage = $("#bookStage");
@@ -682,13 +797,13 @@
         const dy = e.changedTouches[0].clientY - touchStartY;
         touchStartX = 0;
         if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          if (dx < 0) goToPage(currentPage + 1);
-          else goToPage(currentPage - 1);
+          if (dx < 0) flipToPage(currentPage + 1);
+          else flipToPage(currentPage - 1);
         }
       }, { passive: true });
     }
 
-    return { init, goToPage, getCurrentPage: () => currentPage };
+    return { init, flipToPage, getCurrentPage: () => currentPage };
   })();
 
   // ==========================================================================
@@ -819,7 +934,6 @@
         const monitor = (now) => {
           if (!micStream) return;
           analyser.getByteFrequencyData(data);
-          // Focus on low/mid broadband breath bins
           let sum = 0;
           const bins = Math.min(36, data.length);
           for (let i = 1; i < bins; i++) sum += data[i];
@@ -839,7 +953,7 @@
         };
         micRaf = requestAnimationFrame(monitor);
       } catch {
-        showToast("Mic access declined — you can tap candles or click Blow All Candles!");
+        showToast("Mic access declined — tap candles or click Blow All Candles!");
       }
     }
 
@@ -853,8 +967,7 @@
       $("#wishPromptText").textContent = CFG.cover?.wishPrompt || "";
 
       const coverImg = $("#coverPhotoImg");
-      coverImg.src = CFG.cover?.photo || makeFallbackSvgDataUri("Cover Photo");
-      attachImageFallback(coverImg, "Cover Photo");
+      resolveImageSource(coverImg, CFG.cover?.photoBase || CFG.cover?.photo, "Cover Photo");
       $("#coverPhotoCaption").textContent = CFG.cover?.photoCaption || "";
       $("#coverPhotoDate").textContent = CFG.cover?.photoDate || "";
 
@@ -930,8 +1043,7 @@
     }
 
     function openReadMode() {
-      const target = $("#readModeContent");
-      target.innerHTML = $("#letterPaper").innerHTML;
+      $("#readModeContent").innerHTML = $("#letterPaper").innerHTML;
       $("#readModeModal").hidden = false;
     }
 
@@ -958,7 +1070,7 @@
   })();
 
   // ==========================================================================
-  // 5. PAGE 3 — SECRET MEMORY (HOLD TO REVEAL) & PHOTO GALLERY LIGHTBOX
+  // 5. PAGE 3 — SECRET PHOTO & FAVOURITE PHOTOS GALLERY (photo_1, photo_2...)
   // ==========================================================================
   const GalleryModule = (() => {
     let allGalleryItems = [];
@@ -1039,12 +1151,15 @@
 
       const img = $("#lightboxImg");
       delete img.dataset.fallbackApplied;
-      img.src = item.src;
       img.alt = item.title;
-      attachImageFallback(img, item.title);
+      if (item.resolvedSrc) {
+        img.src = item.resolvedSrc;
+      } else {
+        resolveImageSource(img, item.basePath || item.src, item.title);
+      }
 
       $("#lightboxDate").textContent = item.date || "";
-      $("#lightboxLocation").textContent = item.location || "Keepsake Memory";
+      $("#lightboxLocation").textContent = item.location || "Favourite Photo";
       $("#lightboxTitle").textContent = item.title || "";
       $("#lightboxCaption").textContent = item.caption || "";
       $("#lightboxNote").textContent = item.note || "";
@@ -1052,28 +1167,33 @@
     }
 
     function init() {
-      const secret = CFG.secretMemory || {};
+      const secret = CFG.secretPhoto || {};
       const secretImg = $("#secretPhotoImg");
-      secretImg.src = secret.src || makeFallbackSvgDataUri("Secret Memory");
-      attachImageFallback(secretImg, secret.title || "Secret Memory");
-      $("#secretDate").textContent = secret.date || "";
-      $("#secretTitle").textContent = secret.title || "Secret Memory";
-      $("#secretCaption").textContent = secret.caption || "";
-      $("#secretNote").textContent = secret.note || "";
+      const secretEntry = {
+        id: "photo_secret",
+        title: secret.title || "Secret Favourite Photo",
+        date: secret.date || "",
+        location: "Sealed Envelope",
+        basePath: secret.basePath || "./assets/photos/photo_secret",
+        caption: secret.caption || "",
+        note: secret.note || "",
+        resolvedSrc: ""
+      };
+      resolveImageSource(secretImg, secretEntry.basePath, secretEntry.title, (src) => {
+        secretEntry.resolvedSrc = src;
+      });
+      $("#secretDate").textContent = secretEntry.date;
+      $("#secretTitle").textContent = secretEntry.title;
+      $("#secretCaption").textContent = secretEntry.caption;
+      $("#secretNote").textContent = secretEntry.note;
 
-      const photos = CFG.photos || [];
-      allGalleryItems = [
-        ...photos,
-        {
-          id: "secret",
-          title: secret.title || "Secret Memory",
-          date: secret.date || "",
-          location: "Sealed Envelope",
-          src: secret.src,
-          caption: secret.caption,
-          note: secret.note
-        }
-      ];
+      const photos = (CFG.favouritePhotos || []).map((p, idx) => ({
+        ...p,
+        basePath: p.basePath || `./assets/photos/photo_${idx + 1}`,
+        resolvedSrc: ""
+      }));
+
+      allGalleryItems = [...photos, secretEntry];
 
       const grid = $("#photoGrid");
       grid.innerHTML = "";
@@ -1083,14 +1203,17 @@
         card.className = "polaroid-card";
         card.innerHTML = `
           <div class="polaroid-thumb">
-            <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.title)}" loading="lazy" />
+            <img src="./assets/photos/photo_${idx + 1}.svg" alt="${escapeHtml(photo.title)}" loading="lazy" />
           </div>
           <div class="polaroid-info">
             <h4>${escapeHtml(photo.title)}</h4>
             <span>${escapeHtml(photo.date)}</span>
           </div>
         `;
-        attachImageFallback(card.querySelector("img"), photo.title);
+        const imgEl = card.querySelector("img");
+        resolveImageSource(imgEl, photo.basePath, photo.title, (src) => {
+          photo.resolvedSrc = src;
+        });
         card.addEventListener("click", () => openLightbox(idx));
         grid.appendChild(card);
       });
@@ -1117,307 +1240,283 @@
   })();
 
   // ==========================================================================
-  // 6. PAGE 4 — FAVOURITE TIKTOK / LOCAL VIDEOS & SPECIAL NOTES
+  // 6. PAGE 4 LEFT — BEST VIDEOS TABLE (video_1, video_2, ...)
   // ==========================================================================
-  const VideosModule = (() => {
-    let videos = [];
-    let editingId = null;
-
-    function loadVideos() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.VIDEOS);
-        if (saved) {
-          videos = JSON.parse(saved);
-          return;
-        }
-      } catch {
-        // fallback to config
-      }
-      videos = (CFG.videos || []).map((v) => ({ ...v }));
-    }
-
-    function saveVideos() {
-      localStorage.setItem(STORAGE_KEYS.VIDEOS, JSON.stringify(videos));
-    }
-
-    function extractTikTokId(urlOrId) {
-      if (!urlOrId) return "";
-      const str = String(urlOrId).trim();
-      if (/^\d{10,25}$/.test(str)) return str;
-      const match = str.match(/\/video\/(\d{10,25})/);
-      return match ? match[1] : "";
-    }
-
-    function openPlayer(video) {
-      $("#videoPlayerTitle").textContent = video.title || "Favourite Video";
-      $("#videoPlayerCreator").textContent = video.creator || "";
+  const BestVideosModule = (() => {
+    function openVideoPlayer(video, idx) {
+      $("#videoPlayerTitle").textContent = video.title || `Video ${idx + 1}`;
+      $("#videoPlayerCreator").textContent = `${video.vibe || "Best Clip"} • ${video.id || `video_${idx + 1}`}`;
       $("#videoPlayerNote").textContent = video.note || "";
 
-      const extLink = $("#videoOpenExternal");
-      if (video.tiktokUrl) {
-        extLink.href = video.tiktokUrl;
-        extLink.hidden = false;
-      } else {
-        extLink.hidden = true;
-      }
-
+      const base = video.basePath || `./assets/videos/video_${idx + 1}`;
       const stage = $("#videoPlayerStage");
       stage.innerHTML = "";
 
-      if (video.localSrc) {
-        const vidEl = document.createElement("video");
-        vidEl.src = video.localSrc;
-        if (video.poster) vidEl.poster = video.poster;
-        vidEl.controls = true;
-        vidEl.playsInline = true;
-        vidEl.autoplay = true;
-        vidEl.addEventListener("error", () => {
+      const videoEl = document.createElement("video");
+      videoEl.controls = true;
+      videoEl.playsInline = true;
+      videoEl.autoplay = true;
+
+      const candidates = [`${base}.mp4`, `${base}.webm`, `${base}.mov`];
+      let extIndex = 0;
+
+      const tryNextVideo = () => {
+        if (extIndex >= candidates.length) {
           stage.innerHTML = `
             <div style="padding:24px;text-align:center;color:#f5ebd9;">
-              <p style="margin:0 0 8px;font-weight:600;">Local video file not found yet</p>
-              <p style="margin:0;font-size:0.84rem;opacity:0.8;">
-                Drop your video at <code>${escapeHtml(video.localSrc)}</code> or click <strong>Edit</strong> to paste a TikTok URL.
+              <p style="margin:0 0 8px;font-weight:600;">Video file ready to drop in</p>
+              <p style="margin:0;font-size:0.84rem;opacity:0.82;">
+                Place your clip at <code>${escapeHtml(base)}.mp4</code> (or <code>.webm</code>) in <code>assets/videos/</code> to watch it right here!
               </p>
             </div>`;
-        });
-        stage.appendChild(vidEl);
-      } else {
-        const ttId = extractTikTokId(video.tiktokUrl);
-        if (ttId) {
-          const iframe = document.createElement("iframe");
-          iframe.src = `https://www.tiktok.com/embed/v2/${ttId}`;
-          iframe.allow = "encrypted-media; fullscreen";
-          iframe.title = video.title || "TikTok Video";
-          stage.appendChild(iframe);
-        } else {
-          stage.innerHTML = `
-            <div style="padding:24px;text-align:center;color:#f5ebd9;">
-              <p style="margin:0 0 8px;font-weight:600;">Ready for your TikTok or local clip</p>
-              <p style="margin:0;font-size:0.84rem;opacity:0.8;">
-                Paste a full TikTok video URL (containing <code>/video/ID</code>) or open TikTok below.
-              </p>
-            </div>`;
+          return;
         }
-      }
+        videoEl.src = candidates[extIndex++];
+      };
+
+      videoEl.addEventListener("error", tryNextVideo);
+      stage.appendChild(videoEl);
+      tryNextVideo();
 
       $("#videoPlayerModal").hidden = false;
     }
 
-    function openForm(video = null) {
-      editingId = video ? video.id : null;
-      $("#videoFormHeading").textContent = video ? "Edit Favourite Video" : "Add Favourite Video";
-      $("#vidTitleInput").value = video?.title || "";
-      $("#vidCreatorInput").value = video?.creator || "";
-      $("#vidUrlInput").value = video?.tiktokUrl || "";
-      $("#vidLocalInput").value = video?.localSrc || "";
-      $("#vidNoteInput").value = video?.note || "";
-      $("#videoFormModal").hidden = false;
-    }
-
-    function renderVideos() {
-      const list = $("#videoList");
-      list.innerHTML = "";
-      if (!videos.length) {
-        list.innerHTML = `<p class="leaf-subtitle">No videos yet. Click "+ Add Video" to add a TikTok URL or local clip!</p>`;
-        return;
-      }
-
-      videos.forEach((vid) => {
-        const ttId = extractTikTokId(vid.tiktokUrl);
-        const badgeText = vid.localSrc ? "Local MP4" : ttId ? "TikTok" : "Link";
-        const card = document.createElement("article");
-        card.className = "video-card";
-        card.innerHTML = `
-          <button class="video-poster" type="button" aria-label="Play ${escapeHtml(vid.title)}" style="background:linear-gradient(145deg, ${escapeHtml(vid.accent || "#8c525f")}, #2b1e1c)">
-            <span class="video-poster-play">▶</span>
-            <span class="video-badge">${badgeText}</span>
-          </button>
-          <div class="video-body">
-            <h3 class="video-title">${escapeHtml(vid.title)}</h3>
-            <span class="video-creator">${escapeHtml(vid.creator || "Favourite Clip")}</span>
-            <p class="video-note">${escapeHtml(vid.note || "")}</p>
-            <div class="video-actions">
-              <button class="mini-action-btn js-play" type="button">Watch</button>
-              <button class="mini-action-btn js-edit" type="button">Edit</button>
-              <button class="mini-action-btn is-danger js-del" type="button">Remove</button>
-            </div>
-          </div>
-        `;
-        card.querySelector(".video-poster").addEventListener("click", () => openPlayer(vid));
-        card.querySelector(".js-play").addEventListener("click", () => openPlayer(vid));
-        card.querySelector(".js-edit").addEventListener("click", () => openForm(vid));
-        card.querySelector(".js-del").addEventListener("click", () => {
-          videos = videos.filter((v) => v.id !== vid.id);
-          saveVideos();
-          renderVideos();
-          showToast("Video removed");
-        });
-        list.appendChild(card);
-      });
-    }
-
     function init() {
-      loadVideos();
-      renderVideos();
+      const videos = CFG.videos || [];
+      const tbody = $("#bestVideosTbody");
+      tbody.innerHTML = "";
 
-      $("#addVideoBtn")?.addEventListener("click", () => openForm(null));
-      $("#videoFormCloseBtn")?.addEventListener("click", () => { $("#videoFormModal").hidden = true; });
-      $("#videoFormCancelBtn")?.addEventListener("click", () => { $("#videoFormModal").hidden = true; });
+      videos.forEach((vid, idx) => {
+        const tr = document.createElement("tr");
+        const numLabel = String(idx + 1).padStart(2, "0");
+        tr.innerHTML = `
+          <td class="vid-rank">${numLabel}</td>
+          <td class="vid-title-cell">
+            <strong>${escapeHtml(vid.title)}</strong>
+            <small>${escapeHtml(vid.id || `video_${idx + 1}`)}.mp4</small>
+          </td>
+          <td><span class="vid-vibe-pill">${escapeHtml(vid.vibe || "Highlight")}</span></td>
+          <td>${escapeHtml(vid.duration || "—")}</td>
+          <td>
+            <button class="vid-play-btn" type="button" aria-label="Play ${escapeHtml(vid.title)}">
+              ▶ Play
+            </button>
+          </td>
+        `;
+        tr.addEventListener("click", () => openVideoPlayer(vid, idx));
+        tbody.appendChild(tr);
+      });
+
       $("#videoPlayerCloseBtn")?.addEventListener("click", () => {
         $("#videoPlayerStage").innerHTML = "";
         $("#videoPlayerModal").hidden = true;
-      });
-
-      $("#videoForm")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const entry = {
-          id: editingId || `vid-${Date.now()}`,
-          title: $("#vidTitleInput").value.trim(),
-          creator: $("#vidCreatorInput").value.trim() || "@favourite",
-          tiktokUrl: $("#vidUrlInput").value.trim(),
-          localSrc: $("#vidLocalInput").value.trim(),
-          note: $("#vidNoteInput").value.trim(),
-          accent: "#c86446"
-        };
-        if (editingId) {
-          videos = videos.map((v) => (v.id === editingId ? { ...v, ...entry } : v));
-          showToast("Video updated");
-        } else {
-          videos.unshift(entry);
-          showToast("Video added to keepsake");
-        }
-        saveVideos();
-        renderVideos();
-        $("#videoFormModal").hidden = true;
       });
     }
 
     return { init };
   })();
 
+  // ==========================================================================
+  // 7. PAGE 4 RIGHT — INTERACTIVE SURPRISE NOTES FROM notes/note_1.js...
+  // ==========================================================================
   const NotesModule = (() => {
-    let notes = [];
-    let editingNoteId = null;
+    const REACTION_EMOJIS = ["❤️", "🥳", "🥹", "✨"];
+    const loadedNotes = [];
+    const openedSet = new Set();
+    let reactionsMap = {};
 
-    function loadNotes() {
+    // Global registration hook used by notes/note_1.js, note_2.js, ...
+    window.registerBirthdayNote = (noteObj) => {
+      if (!noteObj || typeof noteObj !== "object") return;
+      loadedNotes.push(noteObj);
+    };
+
+    function loadReactions() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEYS.NOTES);
-        if (saved) {
-          notes = JSON.parse(saved);
+        reactionsMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTE_REACTIONS) || "{}");
+      } catch {
+        reactionsMap = {};
+      }
+    }
+
+    function saveReactions() {
+      localStorage.setItem(STORAGE_KEYS.NOTE_REACTIONS, JSON.stringify(reactionsMap));
+    }
+
+    function loadNotesSequentially(callback) {
+      let index = 1;
+      const maxProbe = 25;
+
+      function loadNext() {
+        if (index > maxProbe) {
+          callback();
           return;
         }
-      } catch {
-        // fallback to config
+        const script = document.createElement("script");
+        script.src = `./notes/note_${index}.js`;
+        script.onload = () => {
+          index++;
+          loadNext();
+        };
+        script.onerror = () => {
+          script.remove();
+          callback();
+        };
+        document.body.appendChild(script);
       }
-      notes = (CFG.initialNotes || []).map((n) => ({ ...n }));
+      loadNext();
     }
 
-    function saveNotes() {
-      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+    function updateCounter() {
+      const total = loadedNotes.length;
+      const opened = openedSet.size;
+      $("#notesOpenedCount").textContent = `${opened} of ${total} opened`;
+      $("#toggleAllNotesBtn").textContent =
+        total > 0 && opened === total ? "✉️ Fold All" : "💌 Unfold All";
     }
 
-    function formatNotesText() {
-      return notes
-        .map((n) => `[${n.date}] ${n.author} (${n.mood}):\n${n.text}`)
-        .join("\n\n---\n\n");
-    }
+    function renderDeck(spotlightId = null) {
+      const deck = $("#notesDeck");
+      deck.innerHTML = "";
 
-    function cancelEdit() {
-      editingNoteId = null;
-      $("#noteAuthorInput").value = "";
-      $("#noteTextInput").value = "";
-      $("#noteSubmitBtn").textContent = "Save Note";
-      $("#noteCancelEditBtn").hidden = true;
-    }
-
-    function renderNotes() {
-      const wall = $("#notesList");
-      wall.innerHTML = "";
-      if (!notes.length) {
-        wall.innerHTML = `<p class="leaf-subtitle">No notes yet — write the first birthday wish above!</p>`;
+      if (!loadedNotes.length) {
+        deck.innerHTML = `<p class="leaf-subtitle">Add <code>note_1.js</code> inside the <code>notes/</code> folder to show notes here.</p>`;
+        updateCounter();
         return;
       }
 
-      notes.forEach((note) => {
-        const item = document.createElement("article");
-        item.className = "note-item";
-        item.innerHTML = `
-          <div class="note-item-head">
-            <div class="note-author-wrap">
-              <span class="note-author">${escapeHtml(note.author)}</span>
-              <span class="note-mood-tag">${escapeHtml(note.mood)}</span>
-            </div>
-            <span class="note-date">${escapeHtml(note.date)}</span>
-          </div>
-          <p class="note-text">${escapeHtml(note.text)}</p>
-          <div class="note-item-actions">
-            <button class="mini-action-btn js-edit-note" type="button">Edit</button>
-            <button class="mini-action-btn is-danger js-del-note" type="button">Delete</button>
+      loadedNotes.forEach((note, idx) => {
+        const noteId = note.id || `note_${idx + 1}`;
+        const theme = ["butter", "blush", "sage", "lavender"].includes(note.color)
+          ? note.color
+          : ["butter", "blush", "sage", "lavender"][idx % 4];
+        const isOpen = openedSet.has(noteId);
+
+        const card = document.createElement("article");
+        card.className = `note-flip-card theme-${theme}` + (spotlightId === noteId ? " is-spotlight" : "");
+        card.dataset.noteId = noteId;
+
+        const topBar = `
+          <div class="note-card-top">
+            <span class="note-file-badge">${escapeHtml(noteId)}</span>
+            <span class="note-mood-tag">${escapeHtml(note.tag || "Wish")}</span>
           </div>
         `;
-        item.querySelector(".js-edit-note").addEventListener("click", () => {
-          editingNoteId = note.id;
-          $("#noteAuthorInput").value = note.author;
-          $("#noteMoodInput").value = note.mood;
-          $("#noteTextInput").value = note.text;
-          $("#noteSubmitBtn").textContent = "Update Note";
-          $("#noteCancelEditBtn").hidden = false;
-          $("#noteTextInput").focus();
-        });
-        item.querySelector(".js-del-note").addEventListener("click", () => {
-          notes = notes.filter((n) => n.id !== note.id);
-          saveNotes();
-          renderNotes();
-          showToast("Note deleted");
-        });
-        wall.appendChild(item);
+
+        if (!isOpen) {
+          card.innerHTML = `
+            ${topBar}
+            <button class="note-sealed-trigger" type="button" aria-label="Unfold note from ${escapeHtml(note.from)}">
+              <span class="note-seal-icon">✉</span>
+              <span class="note-sealed-from">From ${escapeHtml(note.from || "A Friend")}</span>
+              <span class="note-sealed-hint">Tap to unfold surprise</span>
+            </button>
+          `;
+          card.querySelector(".note-sealed-trigger").addEventListener("click", () => {
+            openedSet.add(noteId);
+            AudioSystem.playPageTurn();
+            renderDeck(noteId);
+            if (openedSet.size === loadedNotes.length) {
+              launchConfetti(60);
+              showToast("All birthday notes unfolded!");
+            }
+          });
+        } else {
+          const noteReacts = reactionsMap[noteId] || {};
+          const reactionButtonsHtml = REACTION_EMOJIS.map((emoji) => {
+            const count = noteReacts[emoji] || 0;
+            return `
+              <button class="reaction-chip${count > 0 ? " is-active" : ""}" type="button" data-emoji="${emoji}">
+                <span>${emoji}</span>${count > 0 ? `<span>${count}</span>` : ""}
+              </button>
+            `;
+          }).join("");
+
+          card.innerHTML = `
+            ${topBar}
+            <div class="note-unfolded-body">
+              <div class="note-author-row">
+                <span class="note-author">${escapeHtml(note.from || "Friend")}</span>
+                <span class="note-date">${escapeHtml(note.date || "")}</span>
+              </div>
+              <p class="note-text">${escapeHtml(note.message || "")}</p>
+              <div class="note-reactions-row">
+                <div class="reaction-group">${reactionButtonsHtml}</div>
+                <button class="note-fold-btn" type="button">Fold</button>
+              </div>
+            </div>
+          `;
+
+          card.querySelectorAll(".reaction-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+              const emoji = chip.dataset.emoji;
+              if (!reactionsMap[noteId]) reactionsMap[noteId] = {};
+              reactionsMap[noteId][emoji] = (reactionsMap[noteId][emoji] || 0) + 1;
+              saveReactions();
+              AudioSystem.playPopChime();
+              renderDeck();
+            });
+          });
+
+          card.querySelector(".note-fold-btn").addEventListener("click", () => {
+            openedSet.delete(noteId);
+            AudioSystem.playKeyClick();
+            renderDeck();
+          });
+        }
+
+        deck.appendChild(card);
       });
+
+      updateCounter();
+
+      if (spotlightId) {
+        const spotEl = deck.querySelector(`[data-note-id="${CSS.escape(spotlightId)}"]`);
+        spotEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function formatNotesText() {
+      return loadedNotes
+        .map((n, i) => `[${n.id || `note_${i + 1}`}] From ${n.from} (${n.tag || "Wish"} • ${n.date || ""}):\n${n.message}`)
+        .join("\n\n---\n\n");
     }
 
     function init() {
-      loadNotes();
-      renderNotes();
-
-      $("#noteForm")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const author = $("#noteAuthorInput").value.trim();
-        const mood = $("#noteMoodInput").value;
-        const text = $("#noteTextInput").value.trim();
-        if (!author || !text) return;
-
-        const today = new Date().toLocaleDateString("en-US", {
-          month: "short",
-          day: "2-digit",
-          year: "numeric"
-        });
-
-        if (editingNoteId) {
-          notes = notes.map((n) =>
-            n.id === editingNoteId ? { ...n, author, mood, text } : n
-          );
-          cancelEdit();
-          showToast("Note updated");
-        } else {
-          notes.unshift({
-            id: `note-${Date.now()}`,
-            author,
-            mood,
-            date: today,
-            text
-          });
-          $("#noteTextInput").value = "";
-          showToast("Keepsake note saved");
-        }
-        saveNotes();
-        renderNotes();
+      loadReactions();
+      loadNotesSequentially(() => {
+        renderDeck();
       });
 
-      $("#noteCancelEditBtn")?.addEventListener("click", cancelEdit);
+      $("#randomNoteBtn")?.addEventListener("click", () => {
+        if (!loadedNotes.length) return;
+        const pickIdx = Math.floor(Math.random() * loadedNotes.length);
+        const pick = loadedNotes[pickIdx];
+        const pickId = pick.id || `note_${pickIdx + 1}`;
+        openedSet.add(pickId);
+        AudioSystem.playSecretReveal();
+        launchConfetti(45);
+        renderDeck(pickId);
+        showToast(`Spotlight on ${pickId} from ${pick.from}!`);
+      });
+
+      $("#toggleAllNotesBtn")?.addEventListener("click", () => {
+        if (!loadedNotes.length) return;
+        const allOpen = openedSet.size === loadedNotes.length;
+        if (allOpen) {
+          openedSet.clear();
+          AudioSystem.playKeyClick();
+        } else {
+          loadedNotes.forEach((n, i) => openedSet.add(n.id || `note_${i + 1}`));
+          AudioSystem.playPageTurn();
+          launchConfetti(50);
+        }
+        renderDeck();
+      });
 
       $("#copyNotesBtn")?.addEventListener("click", async () => {
-        const text = formatNotesText();
         try {
-          await navigator.clipboard.writeText(text);
+          await navigator.clipboard.writeText(formatNotesText());
           showToast("All birthday notes copied to clipboard!");
         } catch {
           showToast("Could not copy automatically — try Export instead.");
@@ -1477,25 +1576,67 @@
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
       if (e.key === "ArrowLeft") {
-        BookNav.goToPage(BookNav.getCurrentPage() - 1);
+        BookNav.flipToPage(BookNav.getCurrentPage() - 1);
       } else if (e.key === "ArrowRight") {
-        BookNav.goToPage(BookNav.getCurrentPage() + 1);
+        BookNav.flipToPage(BookNav.getCurrentPage() + 1);
       }
     });
   }
 
   // ==========================================================================
+  // BACKGROUND COLOR THEME CONTROLLER
+  // ==========================================================================
+  const ThemeModule = (() => {
+    function applyTheme(preset, customCss = "") {
+      if (customCss) {
+        document.body.removeAttribute("data-bg-theme");
+        document.body.style.setProperty("--custom-bg", customCss);
+      } else {
+        document.body.style.removeProperty("--custom-bg");
+        document.body.setAttribute("data-bg-theme", preset || "espresso");
+      }
+
+      $$(".bg-swatch").forEach((btn) => {
+        btn.classList.toggle("is-active", !customCss && btn.dataset.theme === preset);
+      });
+    }
+
+    function init() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.BG_THEME);
+      if (savedTheme) {
+        applyTheme(savedTheme, "");
+      } else if (CFG.theme?.customBackground) {
+        applyTheme("", CFG.theme.customBackground);
+      } else {
+        applyTheme(CFG.theme?.backgroundPreset || "espresso", "");
+      }
+
+      $$(".bg-swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const themeName = btn.dataset.theme;
+          localStorage.setItem(STORAGE_KEYS.BG_THEME, themeName);
+          applyTheme(themeName, "");
+          showToast(`Background changed to ${btn.title}`);
+        });
+      });
+    }
+
+    return { init };
+  })();
+
+  // ==========================================================================
   // BOOTSTRAP
   // ==========================================================================
   document.addEventListener("DOMContentLoaded", () => {
-    document.title = `${CFG.recipientName || "Birthday"} • Keepsake Storybook`;
+    document.title = `${CFG.recipientName || "Birthday"} • Secretbook`;
+    ThemeModule.init();
     AudioSystem.initControls();
     PasslockGate.init();
     BookNav.init();
     CandlesModule.init();
     LetterModule.init();
     GalleryModule.init();
-    VideosModule.init();
+    BestVideosModule.init();
     NotesModule.init();
     initGlobalEvents();
   });

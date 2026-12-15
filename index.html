@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Birthday Keepsake Storybook</title>
+  <title>Secretbook</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -83,6 +83,16 @@
         <label class="drawer-label" for="volumeSlider">Volume</label>
         <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.45" />
       </div>
+      <div class="drawer-theme-block">
+        <span class="drawer-label">Background</span>
+        <div id="bgSwatchRow" class="bg-swatch-row" role="group" aria-label="Background theme">
+          <button class="bg-swatch is-active" type="button" data-theme="espresso" title="Warm Espresso" style="--sw:#2c1d18"></button>
+          <button class="bg-swatch" type="button" data-theme="midnight" title="Midnight Navy" style="--sw:#18243b"></button>
+          <button class="bg-swatch" type="button" data-theme="rosewood" title="Velvet Rosewood" style="--sw:#3d1f2b"></button>
+          <button class="bg-swatch" type="button" data-theme="forest" title="Deep Forest" style="--sw:#1b3025"></button>
+          <button class="bg-swatch" type="button" data-theme="blush" title="Soft Blush" style="--sw:#d9c2b8"></button>
+        </div>
+      </div>
     </div>
   </aside>
 
@@ -100,9 +110,9 @@
         </div>
       </div>
 
-      <p id="gateBadge" class="gate-badge">Keepsake Vault • Edition No. 01</p>
-      <h1 id="gateTitle" class="gate-title">A Birthday Storybook</h1>
-      <p id="gateSubtitle" class="gate-subtitle">Enter the secret combination to unseal your keepsake book.</p>
+      <p id="gateBadge" class="gate-badge">Secretbook Vault • Edition No. 01</p>
+      <h1 id="gateTitle" class="gate-title">Secretbook</h1>
+      <p id="gateSubtitle" class="gate-subtitle">Enter the secret combination to unseal your Secretbook.</p>
 
       <!-- Dynamic 4-to-6 Digit Display -->
       <div id="pinDots" class="pin-dots" role="status" aria-label="Passcode entry progress"></div>
@@ -140,31 +150,16 @@
       <div class="book-brand">
         <span class="brand-seal" aria-hidden="true">✦</span>
         <div>
-          <span class="brand-kicker">Keepsake Storybook</span>
+          <span class="brand-kicker">Secretbook</span>
           <strong id="topbarRecipient" class="brand-name">For Elena</strong>
         </div>
       </div>
 
-      <nav class="page-tabs" aria-label="Storybook pages">
-        <button class="page-tab is-active" type="button" data-goto="1">
-          <span class="tab-num">01</span>
-          <span class="tab-label">Cover &amp; Candles</span>
-        </button>
-        <button class="page-tab" type="button" data-goto="2">
-          <span class="tab-num">02</span>
-          <span class="tab-label">Birthday Letter</span>
-        </button>
-        <button class="page-tab" type="button" data-goto="3">
-          <span class="tab-num">03</span>
-          <span class="tab-label">Memories</span>
-        </button>
-        <button class="page-tab" type="button" data-goto="4">
-          <span class="tab-num">04</span>
-          <span class="tab-label">Videos &amp; Wishes</span>
-        </button>
-      </nav>
+      <div id="topbarChapterBadge" class="topbar-chapter-badge" aria-live="polite">
+        Page 1 of 4 • Cover &amp; Candles
+      </div>
 
-      <button id="relockBtn" class="relock-btn" type="button" title="Lock storybook">
+      <button id="relockBtn" class="relock-btn" type="button" title="Lock Secretbook">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="11" width="18" height="11" rx="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -174,9 +169,33 @@
     </header>
 
     <main id="bookStage" class="book-stage">
-      <div class="book-cover-frame">
+      <div id="bookCoverFrame" class="book-cover-frame">
         <div class="book-spine-shadow" aria-hidden="true"></div>
         <div class="bookmark-ribbon" aria-hidden="true"></div>
+        <div id="bookFlipOverlay" class="book-flip-overlay" aria-hidden="true"></div>
+
+        <!-- Tactile Page-Corner Flip Triggers -->
+        <button
+          id="flipCornerPrev"
+          class="page-corner-flip corner-prev"
+          type="button"
+          aria-label="Flip to previous page"
+          title="Flip back a page"
+        >
+          <span class="corner-curl"></span>
+          <span class="corner-tip">← Flip Back</span>
+        </button>
+
+        <button
+          id="flipCornerNext"
+          class="page-corner-flip corner-next"
+          type="button"
+          aria-label="Flip to next page"
+          title="Flip to next page"
+        >
+          <span class="corner-curl"></span>
+          <span class="corner-tip">Flip Page →</span>
+        </button>
 
         <!-- ================================================================
              PAGE 1 — COVER / BIRTHDAY & INTERACTIVE CANDLES
@@ -194,14 +213,14 @@
                 <p id="coverHeadline" class="cover-kicker">Happy Birthday,</p>
                 <h2 id="coverRecipient" class="cover-name">Elena</h2>
                 <p id="coverSubheadline" class="cover-sub">
-                  A little hardcover world of memories, wishes, and moments worth keeping forever.
+                  A little hardcover world of favourite photos, wishes, and moments worth keeping forever.
                 </p>
               </div>
 
               <figure class="featured-frame">
                 <div class="photo-tape" aria-hidden="true"></div>
                 <div class="featured-img-wrap">
-                  <img id="coverPhotoImg" src="./assets/photos/cover-placeholder.svg" alt="Featured birthday keepsake photo" />
+                  <img id="coverPhotoImg" src="./assets/photos/photo_cover.svg" alt="Featured birthday keepsake photo" />
                 </div>
                 <figcaption class="featured-caption">
                   <span id="coverPhotoCaption">Golden hour, warm coffee, and your favorite smile</span>
@@ -339,22 +358,22 @@
              ================================================================ -->
         <section class="book-page" data-page="3" aria-label="Page 3: Secret and Favourite Photos">
           <div class="spread-grid">
-            <!-- Left Spread: Secret Wax-Sealed Memory -->
+            <!-- Left Spread: Secret Wax-Sealed Photo -->
             <div class="spread-leaf spread-left secret-leaf">
               <div class="leaf-header-meta">
-                <span class="chapter-pill">Page Three • Unseen &amp; Unforgettable</span>
+                <span class="chapter-pill">Page Three • Favourite Photos</span>
               </div>
 
-              <h2 class="leaf-title">A Secret Memory</h2>
+              <h2 class="leaf-title">A Secret Favourite Photo</h2>
               <p class="leaf-subtitle">
-                Some moments are just for the two of us. Press and hold the wax seal below to uncover the hidden polaroid.
+                Some shots are just for the two of us. Press and hold the wax seal below to uncover the hidden polaroid.
               </p>
 
               <div id="secretEnvelope" class="secret-envelope">
                 <!-- Sealed State -->
                 <div id="secretLockedView" class="secret-locked-view">
                   <div class="envelope-flap" aria-hidden="true"></div>
-                  <p class="secret-teaser-title">Top-Secret Keepsake Polaroid</p>
+                  <p class="secret-teaser-title">Top-Secret Favourite Polaroid</p>
                   <p class="secret-teaser-sub">Hold the seal for 1.2 seconds to break it open</p>
 
                   <button
@@ -377,7 +396,7 @@
                 <div id="secretRevealedView" class="secret-revealed-view" hidden>
                   <div class="secret-polaroid">
                     <button id="secretOpenLightboxBtn" class="secret-img-btn" type="button" title="View larger">
-                      <img id="secretPhotoImg" src="./assets/photos/secret-placeholder.svg" alt="Secret keepsake memory" />
+                      <img id="secretPhotoImg" src="./assets/photos/photo_secret.svg" alt="Secret favourite photo" />
                     </button>
                     <div class="secret-meta">
                       <span id="secretDate" class="secret-date-tag">August 22</span>
@@ -386,7 +405,7 @@
                       <p id="secretNote" class="secret-note"></p>
                     </div>
                   </div>
-                  <button id="resealSecretBtn" class="btn-ghost btn-sm" type="button">Re-seal Memory</button>
+                  <button id="resealSecretBtn" class="btn-ghost btn-sm" type="button">Re-seal Photo</button>
                 </div>
               </div>
             </div>
@@ -395,10 +414,10 @@
             <div class="spread-leaf spread-right gallery-leaf">
               <div class="gallery-header">
                 <div>
-                  <span class="chapter-pill">Favourite Snapshots</span>
-                  <h3 class="leaf-title">Moments Worth Framing</h3>
+                  <span class="chapter-pill">photo_1 — photo_4</span>
+                  <h3 class="leaf-title">Favourite Photos</h3>
                 </div>
-                <span class="gallery-tip">Tap any photo to open</span>
+                <span class="gallery-tip">Tap any photo to zoom</span>
               </div>
 
               <div id="photoGrid" class="polaroid-grid"></div>
@@ -407,32 +426,45 @@
         </section>
 
         <!-- ================================================================
-             PAGE 4 — FAVOURITE TIKTOK VIDEOS & SPECIAL NOTES AREA
+             PAGE 4 — BEST VIDEOS TABLE & INTERACTIVE NOTES DECK
              ================================================================ -->
-        <section class="book-page" data-page="4" aria-label="Page 4: Favourite Videos and Special Notes">
+        <section class="book-page" data-page="4" aria-label="Page 4: Best Videos and Interactive Notes">
           <div class="spread-grid">
-            <!-- Left Spread: TikTok & Local Video Favourites -->
+            <!-- Left Spread: Best Videos Table -->
             <div class="spread-leaf spread-left videos-leaf">
               <div class="section-head-row">
                 <div>
-                  <span class="chapter-pill">Page Four • Replays</span>
-                  <h2 class="leaf-title">Favourite TikToks &amp; Clips</h2>
+                  <span class="chapter-pill">Page Four • Best Videos</span>
+                  <h2 class="leaf-title">Best Videos Table</h2>
                 </div>
-                <button id="addVideoBtn" class="btn-secondary btn-sm" type="button">+ Add Video</button>
+                <span class="date-pill">assets/videos/</span>
               </div>
               <p class="leaf-subtitle">
-                Paste TikTok URLs anytime or play downloaded <code>.mp4</code> clips from <code>assets/videos/</code>.
+                Curated replays loaded from <code>video_1</code>, <code>video_2</code>, <code>video_3</code>… Click any row to watch.
               </p>
 
-              <div id="videoList" class="video-cards-list"></div>
+              <div class="video-table-wrap">
+                <table id="bestVideosTable" class="best-videos-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Clip</th>
+                      <th>Vibe</th>
+                      <th>Time</th>
+                      <th>Play</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bestVideosTbody"></tbody>
+                </table>
+              </div>
             </div>
 
-            <!-- Right Spread: Keepsake Special Notes Area -->
+            <!-- Right Spread: Fun Interactive Notes Deck (loaded from notes/ folder) -->
             <div class="spread-leaf spread-right notes-leaf">
               <div class="section-head-row">
                 <div>
-                  <span class="chapter-pill">Last Page • Keepsake</span>
-                  <h2 class="leaf-title">Special Birthday Notes</h2>
+                  <span class="chapter-pill">Last Page • notes/ Folder</span>
+                  <h2 class="leaf-title">Surprise Birthday Notes</h2>
                 </div>
                 <div class="notes-export-actions">
                   <button id="copyNotesBtn" class="btn-ghost btn-sm" type="button" title="Copy all notes">Copy</button>
@@ -440,62 +472,45 @@
                 </div>
               </div>
 
-              <form id="noteForm" class="note-composer">
-                <div class="note-composer-row">
-                  <input id="noteAuthorInput" type="text" maxlength="40" placeholder="Your name (e.g. Maya)" required />
-                  <select id="noteMoodInput" aria-label="Note tag">
-                    <option value="Birthday Wish">✨ Birthday Wish</option>
-                    <option value="Core Memory">📸 Core Memory</option>
-                    <option value="Inside Joke">🤭 Inside Joke</option>
-                    <option value="Time Capsule">⏳ Time Capsule</option>
-                  </select>
-                </div>
-                <textarea
-                  id="noteTextInput"
-                  rows="2"
-                  maxlength="500"
-                  placeholder="Write a wish, memory, or little reminder to keep forever…"
-                  required
-                ></textarea>
-                <div class="note-composer-actions">
-                  <button id="noteSubmitBtn" class="btn-primary btn-sm" type="submit">Save Note</button>
-                  <button id="noteCancelEditBtn" class="btn-ghost btn-sm" type="button" hidden>Cancel Edit</button>
-                </div>
-              </form>
+              <div class="notes-fun-bar">
+                <button id="randomNoteBtn" class="btn-primary btn-sm" type="button">🎲 Surprise Note</button>
+                <button id="toggleAllNotesBtn" class="btn-secondary btn-sm" type="button">💌 Unfold All</button>
+                <span id="notesOpenedCount" class="notes-counter-pill">0 of 4 opened</span>
+              </div>
 
-              <div id="notesList" class="notes-wall" aria-live="polite"></div>
+              <div id="notesDeck" class="notes-deck" aria-live="polite"></div>
             </div>
           </div>
         </section>
       </div>
     </main>
 
-    <!-- Bottom Page Controls -->
+    <!-- Bottom Book Page-Flip Controls -->
     <footer class="book-bottombar">
       <button id="prevPageBtn" class="nav-arrow-btn" type="button">
         <span aria-hidden="true">←</span>
-        <span>Previous</span>
+        <span>Flip Back</span>
       </button>
 
       <div class="page-dots-wrap">
-        <div class="page-dots" role="tablist" aria-label="Page indicator">
-          <button class="page-dot is-active" type="button" data-goto="1" aria-label="Go to Page 1"></button>
-          <button class="page-dot" type="button" data-goto="2" aria-label="Go to Page 2"></button>
-          <button class="page-dot" type="button" data-goto="3" aria-label="Go to Page 3"></button>
-          <button class="page-dot" type="button" data-goto="4" aria-label="Go to Page 4"></button>
+        <div class="page-dots" aria-hidden="true">
+          <span class="page-dot is-active" data-dot="1"></span>
+          <span class="page-dot" data-dot="2"></span>
+          <span class="page-dot" data-dot="3"></span>
+          <span class="page-dot" data-dot="4"></span>
         </div>
         <span id="pageIndicatorText" class="page-indicator-text">Page 1 of 4 • Cover &amp; Candles</span>
       </div>
 
       <button id="nextPageBtn" class="nav-arrow-btn" type="button">
-        <span>Next</span>
+        <span>Flip Page</span>
         <span aria-hidden="true">→</span>
       </button>
     </footer>
   </div>
 
   <!-- ========================================================================
-       MODALS: LIGHTBOX, READ MODE, VIDEO PLAYER, VIDEO FORM
+       MODALS: LIGHTBOX, READ MODE, BEST VIDEO PLAYER
        ======================================================================== -->
 
   <!-- Photo Lightbox Modal -->
@@ -527,7 +542,7 @@
     </div>
   </div>
 
-  <!-- Video Preview / TikTok Embed Modal -->
+  <!-- Best Video Player Modal -->
   <div id="videoPlayerModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="videoPlayerTitle">
     <div class="modal-card video-modal-card">
       <button id="videoPlayerCloseBtn" class="modal-close-btn" type="button" aria-label="Close video player">✕</button>
@@ -535,43 +550,6 @@
       <p id="videoPlayerCreator" class="video-modal-creator"></p>
       <div id="videoPlayerStage" class="video-player-stage"></div>
       <p id="videoPlayerNote" class="video-modal-note"></p>
-      <div class="video-modal-footer">
-        <a id="videoOpenExternal" class="btn-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer">Open on TikTok ↗</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add / Edit Video Modal -->
-  <div id="videoFormModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="videoFormHeading">
-    <div class="modal-card form-modal-card">
-      <button id="videoFormCloseBtn" class="modal-close-btn" type="button" aria-label="Close video editor">✕</button>
-      <h3 id="videoFormHeading" class="leaf-title">Add Favourite Video</h3>
-      <form id="videoForm" class="video-form">
-        <label>
-          <span>Video Title</span>
-          <input id="vidTitleInput" type="text" required placeholder="e.g. Cozy Café Morning" />
-        </label>
-        <label>
-          <span>Creator Handle</span>
-          <input id="vidCreatorInput" type="text" placeholder="e.g. @username" />
-        </label>
-        <label>
-          <span>TikTok URL or Video ID</span>
-          <input id="vidUrlInput" type="text" placeholder="https://www.tiktok.com/@user/video/1234567890" />
-        </label>
-        <label>
-          <span>OR Local Video Path (in assets/videos/)</span>
-          <input id="vidLocalInput" type="text" placeholder="./assets/videos/birthday-clip.mp4" />
-        </label>
-        <label>
-          <span>Why we love it (Note)</span>
-          <textarea id="vidNoteInput" rows="2" placeholder="A little caption or memory about this clip…"></textarea>
-        </label>
-        <div class="form-modal-actions">
-          <button class="btn-primary" type="submit">Save Video</button>
-          <button id="videoFormCancelBtn" class="btn-ghost" type="button">Cancel</button>
-        </div>
-      </form>
     </div>
   </div>
 
