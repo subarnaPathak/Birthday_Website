@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Keepsake Storybook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Orbs & Paper Grain -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="paper-noise"></div>
+  </div>
+
+  <!-- Celebratory Confetti Overlay -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Feedback -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       FLOATING MUSIC & SOUND CONTROL PILL
+       ======================================================================== -->
+  <aside id="musicPill" class="music-pill" aria-label="Music and sound controls">
+    <button
+      id="musicToggleBtn"
+      class="music-play-btn"
+      type="button"
+      aria-label="Play or pause background music"
+      title="Play / Pause music"
+    >
+      <span class="play-icon" aria-hidden="true">▶</span>
+      <span class="pause-icon" aria-hidden="true">❚❚</span>
+    </button>
+
+    <div class="equalizer" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="music-meta">
+      <div id="musicTrackTitle" class="music-track-title">Birthday Music Box</div>
+      <div id="musicTrackSub" class="music-track-sub">Ready to play</div>
+    </div>
+
+    <button
+      id="musicExpandBtn"
+      class="icon-pill-btn"
+      type="button"
+      aria-expanded="false"
+      aria-controls="musicDrawer"
+      title="Audio settings & track selector"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+
+    <button
+      id="sfxToggleBtn"
+      class="icon-pill-btn"
+      type="button"
+      aria-pressed="false"
+      title="Mute or unmute sound effects"
+    >
+      <span class="sfx-on-icon" aria-hidden="true">🔊</span>
+      <span class="sfx-off-icon" aria-hidden="true">🔇</span>
+    </button>
+
+    <div id="musicDrawer" class="music-drawer" hidden>
+      <label class="drawer-label" for="trackSelect">Track</label>
+      <select id="trackSelect" class="drawer-select"></select>
+      <div class="drawer-vol-row">
+        <label class="drawer-label" for="volumeSlider">Volume</label>
+        <input id="volumeSlider" type="range" min="0" max="1" step="0.02" value="0.45" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       1. PASSLOCK KEYPAD GATE (ENTRY SCREEN)
+       ======================================================================== -->
+  <main id="passlockGate" class="passlock-gate" aria-label="Keepsake vault passlock">
+    <section class="vault-card" aria-labelledby="gateTitle">
+      <div class="vault-clasp" aria-hidden="true">
+        <div id="vaultLockIcon" class="vault-lock-ring">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="3"></rect>
+            <path class="shackle" d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+      </div>
+
+      <p id="gateBadge" class="gate-badge">Keepsake Vault • Edition No. 01</p>
+      <h1 id="gateTitle" class="gate-title">A Birthday Storybook</h1>
+      <p id="gateSubtitle" class="gate-subtitle">Enter the secret combination to unseal your keepsake book.</p>
+
+      <!-- Dynamic 4-to-6 Digit Display -->
+      <div id="pinDots" class="pin-dots" role="status" aria-label="Passcode entry progress"></div>
+      <p id="gateStatus" class="gate-status" aria-live="polite">Enter passcode</p>
+
+      <!-- Tactile Numeric Keypad -->
+      <div class="keypad-grid" role="group" aria-label="Numeric keypad">
+        <button class="key-btn" type="button" data-key="1"><span>1</span></button>
+        <button class="key-btn" type="button" data-key="2"><span>2</span><small>ABC</small></button>
+        <button class="key-btn" type="button" data-key="3"><span>3</span><small>DEF</small></button>
+        <button class="key-btn" type="button" data-key="4"><span>4</span><small>GHI</small></button>
+        <button class="key-btn" type="button" data-key="5"><span>5</span><small>JKL</small></button>
+        <button class="key-btn" type="button" data-key="6"><span>6</span><small>MNO</small></button>
+        <button class="key-btn" type="button" data-key="7"><span>7</span><small>PQRS</small></button>
+        <button class="key-btn" type="button" data-key="8"><span>8</span><small>TUV</small></button>
+        <button class="key-btn" type="button" data-key="9"><span>9</span><small>WXYZ</small></button>
+        <button class="key-btn key-action" type="button" data-action="clear">Clear</button>
+        <button class="key-btn" type="button" data-key="0"><span>0</span></button>
+        <button class="key-btn key-action" type="button" data-action="backspace" aria-label="Backspace">⌫</button>
+      </div>
+
+      <div class="gate-helpers">
+        <button id="hintBtn" class="text-link-btn" type="button" aria-expanded="false">Need a hint?</button>
+        <button id="demoUnlockBtn" class="demo-unlock-btn" type="button" hidden>Unlock Preview</button>
+      </div>
+      <div id="hintBox" class="hint-box" hidden></div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       2. INTERACTIVE 4-PAGE KEEPSAKE STORYBOOK
+       ======================================================================== -->
+  <div id="storybookShell" class="storybook-shell" hidden aria-hidden="true">
+    <header class="book-topbar">
+      <div class="book-brand">
+        <span class="brand-seal" aria-hidden="true">✦</span>
+        <div>
+          <span class="brand-kicker">Keepsake Storybook</span>
+          <strong id="topbarRecipient" class="brand-name">For Elena</strong>
+        </div>
+      </div>
+
+      <nav class="page-tabs" aria-label="Storybook pages">
+        <button class="page-tab is-active" type="button" data-goto="1">
+          <span class="tab-num">01</span>
+          <span class="tab-label">Cover &amp; Candles</span>
+        </button>
+        <button class="page-tab" type="button" data-goto="2">
+          <span class="tab-num">02</span>
+          <span class="tab-label">Birthday Letter</span>
+        </button>
+        <button class="page-tab" type="button" data-goto="3">
+          <span class="tab-num">03</span>
+          <span class="tab-label">Memories</span>
+        </button>
+        <button class="page-tab" type="button" data-goto="4">
+          <span class="tab-num">04</span>
+          <span class="tab-label">Videos &amp; Wishes</span>
+        </button>
+      </nav>
+
+      <button id="relockBtn" class="relock-btn" type="button" title="Lock storybook">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Lock</span>
+      </button>
+    </header>
+
+    <main id="bookStage" class="book-stage">
+      <div class="book-cover-frame">
+        <div class="book-spine-shadow" aria-hidden="true"></div>
+        <div class="bookmark-ribbon" aria-hidden="true"></div>
+
+        <!-- ================================================================
+             PAGE 1 — COVER / BIRTHDAY & INTERACTIVE CANDLES
+             ================================================================ -->
+        <section class="book-page is-active" data-page="1" aria-label="Page 1: Cover and Birthday Candles">
+          <div class="spread-grid">
+            <!-- Left Spread -->
+            <div class="spread-leaf spread-left cover-leaf">
+              <div class="leaf-header-meta">
+                <span id="coverEditionTag" class="chapter-pill">Chapter Twenty-Four</span>
+                <span id="coverDateTag" class="date-pill">December 15, 2026</span>
+              </div>
+
+              <div class="cover-headline-wrap">
+                <p id="coverHeadline" class="cover-kicker">Happy Birthday,</p>
+                <h2 id="coverRecipient" class="cover-name">Elena</h2>
+                <p id="coverSubheadline" class="cover-sub">
+                  A little hardcover world of memories, wishes, and moments worth keeping forever.
+                </p>
+              </div>
+
+              <figure class="featured-frame">
+                <div class="photo-tape" aria-hidden="true"></div>
+                <div class="featured-img-wrap">
+                  <img id="coverPhotoImg" src="./assets/photos/cover-placeholder.svg" alt="Featured birthday keepsake photo" />
+                </div>
+                <figcaption class="featured-caption">
+                  <span id="coverPhotoCaption">Golden hour, warm coffee, and your favorite smile</span>
+                  <small id="coverPhotoDate">Autumn 2026</small>
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- Right Spread -->
+            <div class="spread-leaf spread-right candles-leaf">
+              <div class="candles-header">
+                <span class="chapter-pill">Make A Wish</span>
+                <h3 class="leaf-title">Light &amp; Blow the Candles</h3>
+                <p id="wishPromptText" class="leaf-subtitle">
+                  Tap each candle to blow it out, or use your breath to make a birthday wish.
+                </p>
+              </div>
+
+              <div class="cake-stage">
+                <div id="wishCelebrationBanner" class="wish-banner" hidden>
+                  ✦ Happy Birthday! May every single wish come true ✦
+                </div>
+
+                <!-- Interactive Candles + Illustrated Keepsake Cake -->
+                <div class="cake-wrapper">
+                  <div id="candlesContainer" class="candles-row" role="group" aria-label="Interactive birthday candles"></div>
+                  <div class="cake-body" aria-hidden="true">
+                    <div class="cake-icing-top">
+                      <span class="drip d1"></span><span class="drip d2"></span><span class="drip d3"></span>
+                      <span class="drip d4"></span><span class="drip d5"></span>
+                    </div>
+                    <div class="cake-tier tier-top">
+                      <span class="sprinkle s1"></span><span class="sprinkle s2"></span>
+                      <span class="sprinkle s3"></span><span class="sprinkle s4"></span>
+                    </div>
+                    <div class="cake-tier tier-bottom">
+                      <div class="cake-ribbon"></div>
+                    </div>
+                    <div class="cake-plate"></div>
+                  </div>
+                </div>
+
+                <div class="candle-status-row">
+                  <span id="candleCountBadge" class="candle-status-pill">5 of 5 candles lit</span>
+                </div>
+
+                <div class="candle-actions">
+                  <button id="blowAllBtn" class="btn-primary" type="button">
+                    <span>💨 Blow All Candles</span>
+                  </button>
+                  <button id="relightBtn" class="btn-secondary" type="button">
+                    <span>✨ Relight</span>
+                  </button>
+                  <button id="micBlowBtn" class="btn-ghost" type="button">
+                    <span>🎙️ Blow via Mic</span>
+                  </button>
+                </div>
+
+                <div id="micStatusBox" class="mic-status-box" hidden>
+                  <div class="mic-label-row">
+                    <span id="micStatusText">Listening… blow gently toward your mic!</span>
+                    <button id="micStopBtn" class="text-link-btn" type="button">Stop</button>
+                  </div>
+                  <div class="mic-meter-track">
+                    <div id="micMeterFill" class="mic-meter-fill"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 2 — SPECIAL BIRTHDAY WISH LETTER
+             ================================================================ -->
+        <section class="book-page" data-page="2" aria-label="Page 2: Birthday Wish Letter">
+          <div class="spread-grid">
+            <!-- Left Spread: Editorial Preface & Controls -->
+            <div class="spread-leaf spread-left letter-preface-leaf">
+              <div class="leaf-header-meta">
+                <span id="letterChapterLabel" class="chapter-pill">Page Two • The Birthday Letter</span>
+              </div>
+
+              <div class="preface-card">
+                <div class="wax-seal-badge" aria-hidden="true">
+                  <span>♥</span>
+                </div>
+                <div class="postmark-stamp">
+                  <span id="letterStampDate">DECEMBER 15, 2026</span>
+                  <small id="letterStampLocation">Sealed with Warmth</small>
+                </div>
+                <h2 class="leaf-title">Words Kept on Paper</h2>
+                <p class="preface-blurb">
+                  Take a quiet moment with a cup of something warm. You can reveal the letter line-by-line like a vintage typewriter or expand into cozy full-screen read mode.
+                </p>
+
+                <div class="letter-controls">
+                  <button id="typewriterBtn" class="btn-primary" type="button">
+                    <span>⌨️ Typewriter Reveal</span>
+                  </button>
+                  <button id="readModeBtn" class="btn-secondary" type="button">
+                    <span>📖 Cozy Read Mode</span>
+                  </button>
+                </div>
+
+                <div class="letter-sender-card">
+                  <span class="sender-label">Written by</span>
+                  <strong id="letterSenderPreview">With all my love, Maya</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Spread: Textured Paper Letter -->
+            <div class="spread-leaf spread-right letter-paper-leaf">
+              <article id="letterPaper" class="editorial-letter">
+                <header class="letter-head">
+                  <span class="letter-ornament" aria-hidden="true">❦</span>
+                  <h3 id="letterSalutation" class="letter-salutation">Dearest Elena,</h3>
+                </header>
+
+                <div id="letterBody" class="letter-body"></div>
+
+                <footer class="letter-footer">
+                  <p id="letterClosing" class="letter-closing">Forever cheering for you,</p>
+                  <p id="letterSignature" class="letter-signature">Maya</p>
+                  <p id="letterPostscript" class="letter-ps"></p>
+                </footer>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 3 — SECRET & FAVOURITE PHOTOS GALLERY
+             ================================================================ -->
+        <section class="book-page" data-page="3" aria-label="Page 3: Secret and Favourite Photos">
+          <div class="spread-grid">
+            <!-- Left Spread: Secret Wax-Sealed Memory -->
+            <div class="spread-leaf spread-left secret-leaf">
+              <div class="leaf-header-meta">
+                <span class="chapter-pill">Page Three • Unseen &amp; Unforgettable</span>
+              </div>
+
+              <h2 class="leaf-title">A Secret Memory</h2>
+              <p class="leaf-subtitle">
+                Some moments are just for the two of us. Press and hold the wax seal below to uncover the hidden polaroid.
+              </p>
+
+              <div id="secretEnvelope" class="secret-envelope">
+                <!-- Sealed State -->
+                <div id="secretLockedView" class="secret-locked-view">
+                  <div class="envelope-flap" aria-hidden="true"></div>
+                  <p class="secret-teaser-title">Top-Secret Keepsake Polaroid</p>
+                  <p class="secret-teaser-sub">Hold the seal for 1.2 seconds to break it open</p>
+
+                  <button
+                    id="secretHoldBtn"
+                    class="hold-seal-btn"
+                    type="button"
+                    aria-label="Press and hold to reveal secret photo"
+                  >
+                    <svg class="hold-ring" viewBox="0 0 100 100" aria-hidden="true">
+                      <circle class="hold-ring-bg" cx="50" cy="50" r="44"></circle>
+                      <circle id="holdRingProgress" class="hold-ring-fg" cx="50" cy="50" r="44"></circle>
+                    </svg>
+                    <span class="wax-core">✦</span>
+                  </button>
+
+                  <span class="hold-hint">Hold seal (or double-tap)</span>
+                </div>
+
+                <!-- Revealed State -->
+                <div id="secretRevealedView" class="secret-revealed-view" hidden>
+                  <div class="secret-polaroid">
+                    <button id="secretOpenLightboxBtn" class="secret-img-btn" type="button" title="View larger">
+                      <img id="secretPhotoImg" src="./assets/photos/secret-placeholder.svg" alt="Secret keepsake memory" />
+                    </button>
+                    <div class="secret-meta">
+                      <span id="secretDate" class="secret-date-tag">August 22</span>
+                      <h3 id="secretTitle" class="secret-title">The Midnight Rooftop Polaroid</h3>
+                      <p id="secretCaption" class="secret-caption"></p>
+                      <p id="secretNote" class="secret-note"></p>
+                    </div>
+                  </div>
+                  <button id="resealSecretBtn" class="btn-ghost btn-sm" type="button">Re-seal Memory</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Spread: Favourite Photos Polaroid Grid -->
+            <div class="spread-leaf spread-right gallery-leaf">
+              <div class="gallery-header">
+                <div>
+                  <span class="chapter-pill">Favourite Snapshots</span>
+                  <h3 class="leaf-title">Moments Worth Framing</h3>
+                </div>
+                <span class="gallery-tip">Tap any photo to open</span>
+              </div>
+
+              <div id="photoGrid" class="polaroid-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             PAGE 4 — FAVOURITE TIKTOK VIDEOS & SPECIAL NOTES AREA
+             ================================================================ -->
+        <section class="book-page" data-page="4" aria-label="Page 4: Favourite Videos and Special Notes">
+          <div class="spread-grid">
+            <!-- Left Spread: TikTok & Local Video Favourites -->
+            <div class="spread-leaf spread-left videos-leaf">
+              <div class="section-head-row">
+                <div>
+                  <span class="chapter-pill">Page Four • Replays</span>
+                  <h2 class="leaf-title">Favourite TikToks &amp; Clips</h2>
+                </div>
+                <button id="addVideoBtn" class="btn-secondary btn-sm" type="button">+ Add Video</button>
+              </div>
+              <p class="leaf-subtitle">
+                Paste TikTok URLs anytime or play downloaded <code>.mp4</code> clips from <code>assets/videos/</code>.
+              </p>
+
+              <div id="videoList" class="video-cards-list"></div>
+            </div>
+
+            <!-- Right Spread: Keepsake Special Notes Area -->
+            <div class="spread-leaf spread-right notes-leaf">
+              <div class="section-head-row">
+                <div>
+                  <span class="chapter-pill">Last Page • Keepsake</span>
+                  <h2 class="leaf-title">Special Birthday Notes</h2>
+                </div>
+                <div class="notes-export-actions">
+                  <button id="copyNotesBtn" class="btn-ghost btn-sm" type="button" title="Copy all notes">Copy</button>
+                  <button id="exportNotesBtn" class="btn-ghost btn-sm" type="button" title="Download notes as text">Export</button>
+                </div>
+              </div>
+
+              <form id="noteForm" class="note-composer">
+                <div class="note-composer-row">
+                  <input id="noteAuthorInput" type="text" maxlength="40" placeholder="Your name (e.g. Maya)" required />
+                  <select id="noteMoodInput" aria-label="Note tag">
+                    <option value="Birthday Wish">✨ Birthday Wish</option>
+                    <option value="Core Memory">📸 Core Memory</option>
+                    <option value="Inside Joke">🤭 Inside Joke</option>
+                    <option value="Time Capsule">⏳ Time Capsule</option>
+                  </select>
+                </div>
+                <textarea
+                  id="noteTextInput"
+                  rows="2"
+                  maxlength="500"
+                  placeholder="Write a wish, memory, or little reminder to keep forever…"
+                  required
+                ></textarea>
+                <div class="note-composer-actions">
+                  <button id="noteSubmitBtn" class="btn-primary btn-sm" type="submit">Save Note</button>
+                  <button id="noteCancelEditBtn" class="btn-ghost btn-sm" type="button" hidden>Cancel Edit</button>
+                </div>
+              </form>
+
+              <div id="notesList" class="notes-wall" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Page Controls -->
+    <footer class="book-bottombar">
+      <button id="prevPageBtn" class="nav-arrow-btn" type="button">
+        <span aria-hidden="true">←</span>
+        <span>Previous</span>
+      </button>
+
+      <div class="page-dots-wrap">
+        <div class="page-dots" role="tablist" aria-label="Page indicator">
+          <button class="page-dot is-active" type="button" data-goto="1" aria-label="Go to Page 1"></button>
+          <button class="page-dot" type="button" data-goto="2" aria-label="Go to Page 2"></button>
+          <button class="page-dot" type="button" data-goto="3" aria-label="Go to Page 3"></button>
+          <button class="page-dot" type="button" data-goto="4" aria-label="Go to Page 4"></button>
+        </div>
+        <span id="pageIndicatorText" class="page-indicator-text">Page 1 of 4 • Cover &amp; Candles</span>
+      </div>
+
+      <button id="nextPageBtn" class="nav-arrow-btn" type="button">
+        <span>Next</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       MODALS: LIGHTBOX, READ MODE, VIDEO PLAYER, VIDEO FORM
+       ======================================================================== -->
+
+  <!-- Photo Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="modal-card lightbox-card">
+      <button id="lightboxCloseBtn" class="modal-close-btn" type="button" aria-label="Close photo viewer">✕</button>
+      <div class="lightbox-media">
+        <button id="lightboxPrevBtn" class="lightbox-nav prev" type="button" aria-label="Previous photo">‹</button>
+        <img id="lightboxImg" src="" alt="" />
+        <button id="lightboxNextBtn" class="lightbox-nav next" type="button" aria-label="Next photo">›</button>
+      </div>
+      <div class="lightbox-details">
+        <div class="lightbox-meta-pills">
+          <span id="lightboxDate" class="date-pill"></span>
+          <span id="lightboxLocation" class="chapter-pill"></span>
+        </div>
+        <h3 id="lightboxTitle" class="lightbox-title"></h3>
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+        <p id="lightboxNote" class="lightbox-note"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cozy Letter Read Mode Modal -->
+  <div id="readModeModal" class="modal-backdrop read-mode-backdrop" hidden role="dialog" aria-modal="true" aria-label="Cozy letter reading mode">
+    <div class="modal-card read-mode-card">
+      <button id="readModeCloseBtn" class="modal-close-btn" type="button" aria-label="Exit read mode">✕</button>
+      <div id="readModeContent" class="editorial-letter read-mode-letter"></div>
+    </div>
+  </div>
+
+  <!-- Video Preview / TikTok Embed Modal -->
+  <div id="videoPlayerModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="videoPlayerTitle">
+    <div class="modal-card video-modal-card">
+      <button id="videoPlayerCloseBtn" class="modal-close-btn" type="button" aria-label="Close video player">✕</button>
+      <h3 id="videoPlayerTitle" class="video-modal-title"></h3>
+      <p id="videoPlayerCreator" class="video-modal-creator"></p>
+      <div id="videoPlayerStage" class="video-player-stage"></div>
+      <p id="videoPlayerNote" class="video-modal-note"></p>
+      <div class="video-modal-footer">
+        <a id="videoOpenExternal" class="btn-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer">Open on TikTok ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Video Modal -->
+  <div id="videoFormModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="videoFormHeading">
+    <div class="modal-card form-modal-card">
+      <button id="videoFormCloseBtn" class="modal-close-btn" type="button" aria-label="Close video editor">✕</button>
+      <h3 id="videoFormHeading" class="leaf-title">Add Favourite Video</h3>
+      <form id="videoForm" class="video-form">
+        <label>
+          <span>Video Title</span>
+          <input id="vidTitleInput" type="text" required placeholder="e.g. Cozy Café Morning" />
+        </label>
+        <label>
+          <span>Creator Handle</span>
+          <input id="vidCreatorInput" type="text" placeholder="e.g. @username" />
+        </label>
+        <label>
+          <span>TikTok URL or Video ID</span>
+          <input id="vidUrlInput" type="text" placeholder="https://www.tiktok.com/@user/video/1234567890" />
+        </label>
+        <label>
+          <span>OR Local Video Path (in assets/videos/)</span>
+          <input id="vidLocalInput" type="text" placeholder="./assets/videos/birthday-clip.mp4" />
+        </label>
+        <label>
+          <span>Why we love it (Note)</span>
+          <textarea id="vidNoteInput" rows="2" placeholder="A little caption or memory about this clip…"></textarea>
+        </label>
+        <div class="form-modal-actions">
+          <button class="btn-primary" type="submit">Save Video</button>
+          <button id="videoFormCancelBtn" class="btn-ghost" type="button">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./config/site-config.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

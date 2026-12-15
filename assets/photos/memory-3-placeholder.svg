@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" role="img" aria-label="Candlelit dinner polaroids illustration">
+  <defs>
+    <linearGradient id="warmRoom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c2625"/>
+      <stop offset="100%" stop-color="#693e36"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="42%">
+      <stop offset="0%" stop-color="#ffdfa6" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#3c2625" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="480" fill="url(#warmRoom)"/>
+  <circle cx="300" cy="210" r="190" fill="url(#glow)"/>
+  <rect x="285" y="210" width="30" height="145" rx="6" fill="#faeedb"/>
+  <path d="M300 164 C314 185 312 204 300 208 C288 204 286 185 300 164 Z" fill="#ffb84d"/>
+  <path d="M300 176 C306 188 306 198 300 202 C294 198 294 188 300 176 Z" fill="#fff7d6"/>
+  <ellipse cx="300" cy="360" rx="140" ry="22" fill="#e6ceb3" opacity="0.25"/>
+  <rect x="115" y="265" width="76" height="92" rx="4" transform="rotate(-11 115 265)" fill="#fff8ef"/>
+  <rect x="123" y="273" width="60" height="58" transform="rotate(-11 115 265)" fill="#d68b6c"/>
+  <rect x="405" y="255" width="76" height="92" rx="4" transform="rotate(9 405 255)" fill="#fff8ef"/>
+  <rect x="413" y="263" width="60" height="58" transform="rotate(9 405 255)" fill="#8b6f84"/>
+  <text x="300" y="440" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#fbe7cf">Candlelit Dinner • Photo 03</text>
+</svg>

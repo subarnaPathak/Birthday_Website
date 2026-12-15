@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" role="img" aria-label="Golden coast roadtrip sunset illustration">
+  <defs>
+    <linearGradient id="coast" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7c89c"/>
+      <stop offset="52%" stop-color="#ec9670"/>
+      <stop offset="100%" stop-color="#c4665b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="480" fill="url(#coast)"/>
+  <circle cx="300" cy="245" r="76" fill="#fff2cb" opacity="0.94"/>
+  <rect x="0" y="290" width="600" height="190" fill="#526a82" opacity="0.82"/>
+  <path d="M0 315 Q160 295 320 315 T600 305 L600 480 L0 480 Z" fill="#3b4e63" opacity="0.65"/>
+  <path d="M180 295 L420 295" stroke="#ffecc2" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+  <path d="M220 325 L380 325" stroke="#ffecc2" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+  <path d="M0 375 L180 335 L250 385 L0 420 Z" fill="#3b282c"/>
+  <text x="300" y="445" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#fff1df">Golden Coast Overlook • Photo 02</text>
+</svg>

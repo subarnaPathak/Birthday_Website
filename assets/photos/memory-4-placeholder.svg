@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" role="img" aria-label="First frost bookstore run illustration">
+  <defs>
+    <linearGradient id="bookBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3e9dd"/>
+      <stop offset="100%" stop-color="#dfd0bf"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="480" fill="url(#bookBg)"/>
+  <g transform="translate(155, 130)">
+    <rect x="20" y="165" width="250" height="44" rx="8" fill="#8b5a44"/>
+    <rect x="35" y="122" width="220" height="42" rx="8" fill="#5e7463"/>
+    <rect x="52" y="80" width="190" height="40" rx="8" fill="#c27a5b"/>
+    <rect x="70" y="40" width="155" height="38" rx="8" fill="#4e5874"/>
+    <path d="M195 165 L195 232 L207 220 L219 232 L219 165 Z" fill="#e3a857"/>
+  </g>
+  <g fill="#ffffff" opacity="0.8">
+    <circle cx="95" cy="95" r="5"/><circle cx="495" cy="115" r="6"/><circle cx="120" cy="240" r="4"/><circle cx="515" cy="290" r="4"/>
+  </g>
+  <text x="300" y="438" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#5d463a">Old Town Bookstore • Photo 04</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" role="img" aria-label="Golden hour cover keepsake illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6dec9"/>
+      <stop offset="55%" stop-color="#f0bfa0"/>
+      <stop offset="100%" stop-color="#d78c6d"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#fff7e2" stop-opacity="1"/>
+      <stop offset="55%" stop-color="#ffe0ad" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#f0bfa0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="760" fill="url(#sky)"/>
+  <circle cx="320" cy="340" r="240" fill="url(#sun)"/>
+  <circle cx="320" cy="330" r="88" fill="#fff5dd" opacity="0.92"/>
+  <path d="M0 530 Q170 460 340 520 T640 500 L640 760 L0 760 Z" fill="#b7725a" opacity="0.45"/>
+  <path d="M0 590 Q200 525 400 585 T640 565 L640 760 L0 760 Z" fill="#6f4338" opacity="0.78"/>
+  <!-- Coffee cup silhouette & sparkles -->
+  <g transform="translate(260, 445)">
+    <rect x="20" y="34" width="80" height="62" rx="16" fill="#fff8ee"/>
+    <path d="M100 46 C122 46 122 82 100 82" fill="none" stroke="#fff8ee" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="60" cy="34" rx="40" ry="8" fill="#ebd6be"/>
+    <path d="M44 18 Q38 4 48 -8 M64 16 Q58 0 68 -14" fill="none" stroke="#fff9f0" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  <g fill="#fff8eb" opacity="0.85">
+    <path d="M142 180 L147 194 L161 199 L147 204 L142 218 L137 204 L123 199 L137 194 Z"/>
+    <path d="M498 228 L502 238 L512 242 L502 246 L498 256 L494 246 L484 242 L494 238 Z"/>
+    <circle cx="215" cy="145" r="4"/>
+    <circle cx="445" cy="155" r="3"/>
+  </g>
+  <text x="320" y="688" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#fff5e8" opacity="0.92">Drop cover.jpg in assets/photos/</text>
+</svg>
