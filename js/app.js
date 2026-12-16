@@ -19,10 +19,12 @@
   };
 
   const PAGE_META = {
-    1: "Cover & Candles",
-    2: "Birthday Letter",
-    3: "Favourite Photos",
-    4: "Best Videos & Notes"
+    1: "Front Cover",
+    2: "Birthday & Candles",
+    3: "Birthday Letter",
+    4: "Favourite Photos",
+    5: "Best Videos & Notes",
+    6: "Back Cover"
   };
 
   const PHOTO_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "svg"];
@@ -402,6 +404,13 @@
 
       $("#musicToggleBtn")?.addEventListener("click", togglePlay);
       $("#sfxToggleBtn")?.addEventListener("click", toggleSfxMute);
+      const compactBtn = $("#musicCompactBtn");
+      const musicPill = $("#musicPill");
+      compactBtn?.addEventListener("click", () => {
+        const isExpanded = musicPill.classList.toggle("is-expanded");
+        compactBtn.setAttribute("aria-expanded", String(isExpanded));
+        compactBtn.setAttribute("aria-label", isExpanded ? "Close music controls" : "Open music controls");
+      });
 
       const expandBtn = $("#musicExpandBtn");
       const drawer = $("#musicDrawer");
@@ -416,6 +425,7 @@
 
     return {
       initControls,
+      startMusic: playCurrentTrack,
       playKeyClick,
       playWrongCode,
       playUnlockChime,
@@ -516,6 +526,7 @@
       setStatus("Unlocked! Opening your keepsake…", "success");
       $("#vaultLockIcon")?.classList.add("is-unlocked");
       AudioSystem.playUnlockChime();
+      AudioSystem.startMusic();
       launchConfetti(65);
 
       setTimeout(() => $("#passlockGate").classList.add("is-unlocking"), 360);
@@ -588,29 +599,12 @@
     }
 
     function init() {
-      $("#gateBadge").textContent = CFG.gate?.badge || "Secretbook Vault";
-      $("#gateTitle").textContent = CFG.gate?.title || "Secretbook";
-      $("#gateSubtitle").textContent = CFG.gate?.subtitle || "Enter the secret combination to unseal your Secretbook.";
-      $("#hintBox").textContent = CFG.passcodeHint || "No hint configured.";
-
-      const demoBtn = $("#demoUnlockBtn");
-      if (demoBtn && CFG.gate?.showDemoUnlock) {
-        demoBtn.hidden = false;
-        demoBtn.textContent = CFG.gate.demoLabel || `Unlock Preview (${passcode})`;
-        demoBtn.addEventListener("click", () => {
-          if (busy) return;
-          entered = passcode;
-          unlockBook();
-        });
-      }
-
-      $("#hintBtn")?.addEventListener("click", () => {
-        const box = $("#hintBox");
-        const expanded = !box.hidden;
-        box.hidden = expanded;
-        $("#hintBtn").setAttribute("aria-expanded", String(!expanded));
-      });
-
+      $("#gateBadge").textContent = CFG.gate?.badge || "Birthday Secretbook Vault";
+      $("#gateTitle").textContent = CFG.gate?.title || "Birthday Secretbook";
+      $("#gateSubtitle").textContent = CFG.gate?.subtitle || "Enter the secret combination to open your Birthday Secretbook.";
+      const gatePortrait = $("#gatePortraitImg");
+      resolveImageSource(gatePortrait, "./assets/photos/first_1", `${CFG.recipientName || "Birthday"} Portrait`);
+      gatePortrait.alt = `${CFG.recipientName || "Birthday"} portrait`;
       $$(".key-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const digit = btn.dataset.key;
@@ -643,7 +637,7 @@
     let currentPage = 1;
     let isFlipping = false;
     let flipCleanupTimer = null;
-    const totalPages = 4;
+    const totalPages = 6;
 
     function stripIds(node) {
       if (!node) return node;
@@ -654,11 +648,8 @@
 
     function syncControls() {
       const label = `Page ${currentPage} of ${totalPages} • ${PAGE_META[currentPage]}`;
-      $("#pageIndicatorText").textContent = label;
-      $("#topbarChapterBadge").textContent = label;
-
-      $("#prevPageBtn").disabled = currentPage === 1;
-      $("#nextPageBtn").disabled = currentPage === totalPages;
+      const chapterBadge = $("#topbarChapterBadge");
+      if (chapterBadge) chapterBadge.textContent = label;
       $("#flipCornerPrev").disabled = currentPage === 1;
       $("#flipCornerNext").disabled = currentPage === totalPages;
 
@@ -692,6 +683,30 @@
       const isDesktopSpread = window.innerWidth >= 960;
 
       if (isDesktopSpread) {
+        if (oldPageEl.classList.contains("front-cover-page") || newPageEl.classList.contains("front-cover-page")) {
+          const sheet = document.createElement("div");
+          sheet.className = `flip-sheet flip-cover ${isForward ? "flip-cover-open" : "flip-cover-close"}`;
+          const frontFace = document.createElement("div");
+          frontFace.className = "flip-face flip-face-front";
+          const backFace = document.createElement("div");
+          backFace.className = "flip-face flip-face-back";
+          const frontPage = stripIds(oldPageEl.cloneNode(true));
+          const backPage = stripIds(newPageEl.cloneNode(true));
+          frontPage.classList.add("is-active");
+          backPage.classList.add("is-active");
+          frontFace.appendChild(frontPage);
+          backFace.appendChild(backPage);
+          sheet.append(frontFace, backFace);
+          oldPageEl.classList.remove("is-active");
+          newPageEl.classList.add("is-active");
+          overlay.appendChild(sheet);
+          flipCleanupTimer = setTimeout(() => {
+            overlay.innerHTML = "";
+            isFlipping = false;
+          }, 920);
+          return;
+        }
+
         const oldLeft = oldPageEl.querySelector(".spread-left");
         const oldRight = oldPageEl.querySelector(".spread-right");
         const newLeft = newPageEl.querySelector(".spread-left");
@@ -774,40 +789,35 @@
     }
 
     function init() {
-      $("#prevPageBtn")?.addEventListener("click", () => flipToPage(currentPage - 1));
-      $("#nextPageBtn")?.addEventListener("click", () => flipToPage(currentPage + 1));
       $("#flipCornerPrev")?.addEventListener("click", () => flipToPage(currentPage - 1));
       $("#flipCornerNext")?.addEventListener("click", () => flipToPage(currentPage + 1));
 
       syncControls();
 
-      // Touch swipe to flip pages on mobile/tablet
-      let touchStartX = 0;
-      let touchStartY = 0;
+      // Drag across the open spread to turn pages, like pulling a paper leaf.
+      let dragStart = null;
       const stage = $("#bookStage");
-      stage?.addEventListener("touchstart", (e) => {
-        if (e.target.closest("input, textarea, button, select")) return;
-        touchStartX = e.changedTouches[0].clientX;
-        touchStartY = e.changedTouches[0].clientY;
-      }, { passive: true });
-
-      stage?.addEventListener("touchend", (e) => {
-        if (!touchStartX) return;
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        const dy = e.changedTouches[0].clientY - touchStartY;
-        touchStartX = 0;
-        if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          if (dx < 0) flipToPage(currentPage + 1);
-          else flipToPage(currentPage - 1);
+      stage?.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || e.target.closest("input, textarea, button, select, a, video")) return;
+        dragStart = { x: e.clientX, y: e.clientY };
+      });
+      stage?.addEventListener("pointerup", (e) => {
+        if (!dragStart) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        dragStart = null;
+        if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          flipToPage(currentPage + (dx < 0 ? 1 : -1));
         }
-      }, { passive: true });
+      });
+      stage?.addEventListener("pointercancel", () => { dragStart = null; });
     }
 
     return { init, flipToPage, getCurrentPage: () => currentPage };
   })();
 
   // ==========================================================================
-  // 3. PAGE 1 — COVER & INTERACTIVE CANDLES + MIC BLOW DETECTOR
+  // 3. PAGE 2 — BIRTHDAY & INTERACTIVE CANDLES + MIC BLOW DETECTOR
   // ==========================================================================
   const CandlesModule = (() => {
     const count = Math.max(1, Math.min(9, Number(CFG.cover?.candleCount) || 5));
@@ -959,15 +969,29 @@
 
     function init() {
       $("#topbarRecipient").textContent = `For ${CFG.recipientName}`;
+      $("#frontCoverRecipient").textContent = CFG.recipientName || "Someone Wonderful";
+      const senderDisplay = String(CFG.senderName || "Someone who loves you").replace(/^with (?:all )?my love[, ]*/i, "");
+      $("#frontCoverSender").textContent = senderDisplay || CFG.senderName;
       $("#coverEditionTag").textContent = CFG.cover?.editionTag || "Keepsake Edition";
       $("#coverDateTag").textContent = CFG.birthdayDate || "";
       $("#coverHeadline").textContent = CFG.cover?.headline || "Happy Birthday,";
       $("#coverRecipient").textContent = CFG.recipientName || "Friend";
+      $("#backCoverRecipient").textContent = CFG.recipientName || "Friend";
+      $("#backCoverFrom").textContent = CFG.senderName || "With love";
+      const backFunnyPhoto = $("#backFunnyPhoto");
+      resolveImageSource(backFunnyPhoto, "./assets/photos/funny_1", "Funny Birthday Memory");
+      backFunnyPhoto.alt = `A funny memory of ${CFG.recipientName || "the birthday star"}`;
       $("#coverSubheadline").textContent = CFG.cover?.subheadline || "";
       $("#wishPromptText").textContent = CFG.cover?.wishPrompt || "";
 
       const coverImg = $("#coverPhotoImg");
       resolveImageSource(coverImg, CFG.cover?.photoBase || CFG.cover?.photo, "Cover Photo");
+      coverImg.alt = `${CFG.recipientName || "Birthday"} birthday portrait`;
+      ["front_1", "front_2", "front_3"].forEach((name, index) => {
+        const img = $(`#frontCoverImg${index + 1}`);
+        resolveImageSource(img, `./assets/photos/${name}`, `Front Cover Photo ${index + 1}`);
+        img.alt = `${CFG.recipientName || "Birthday"} front cover photo ${index + 1}`;
+      });
       $("#coverPhotoCaption").textContent = CFG.cover?.photoCaption || "";
       $("#coverPhotoDate").textContent = CFG.cover?.photoDate || "";
 
@@ -983,7 +1007,7 @@
   })();
 
   // ==========================================================================
-  // 4. PAGE 2 — BIRTHDAY WISH LETTER (TYPEWRITER & READ MODE)
+  // 4. PAGE 3 — BIRTHDAY WISH LETTER (TYPEWRITER & READ MODE)
   // ==========================================================================
   const LetterModule = (() => {
     let typingTimer = null;
@@ -1048,7 +1072,7 @@
     }
 
     function init() {
-      $("#letterChapterLabel").textContent = CFG.letter?.chapterLabel || "Page Two • Birthday Letter";
+      $("#letterChapterLabel").textContent = CFG.letter?.chapterLabel || "Page Three • Birthday Letter";
       $("#letterStampDate").textContent = CFG.letter?.stampDate || CFG.birthdayDate || "";
       $("#letterStampLocation").textContent = CFG.letter?.stampLocation || "Keepsake Post";
       $("#letterSenderPreview").textContent = CFG.senderName || "With Love";
@@ -1070,7 +1094,7 @@
   })();
 
   // ==========================================================================
-  // 5. PAGE 3 — SECRET PHOTO & FAVOURITE PHOTOS GALLERY (photo_1, photo_2...)
+  // 5. PAGE 4 — SECRET PHOTO & FAVOURITE PHOTOS GALLERY (photo_1, photo_2...)
   // ==========================================================================
   const GalleryModule = (() => {
     let allGalleryItems = [];
@@ -1240,7 +1264,7 @@
   })();
 
   // ==========================================================================
-  // 6. PAGE 4 LEFT — BEST VIDEOS TABLE (video_1, video_2, ...)
+  // 6. PAGE 5 LEFT — BEST VIDEOS TABLE (video_1, video_2, ...)
   // ==========================================================================
   const BestVideosModule = (() => {
     function openVideoPlayer(video, idx) {
@@ -1317,7 +1341,7 @@
   })();
 
   // ==========================================================================
-  // 7. PAGE 4 RIGHT — INTERACTIVE SURPRISE NOTES FROM notes/note_1.js...
+  // 7. PAGE 5 RIGHT — INTERACTIVE SURPRISE NOTES FROM notes/note_1.js...
   // ==========================================================================
   const NotesModule = (() => {
     const REACTION_EMOJIS = ["❤️", "🥳", "🥹", "✨"];
@@ -1628,7 +1652,7 @@
   // BOOTSTRAP
   // ==========================================================================
   document.addEventListener("DOMContentLoaded", () => {
-    document.title = `${CFG.recipientName || "Birthday"} • Secretbook`;
+    document.title = `${CFG.recipientName || "Birthday"} • Birthday Secretbook`;
     ThemeModule.init();
     AudioSystem.initControls();
     PasslockGate.init();

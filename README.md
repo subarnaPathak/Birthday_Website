@@ -1,6 +1,6 @@
-# Secretbook
+# Birthday Secretbook
 
-An interactive, responsive birthday wish website designed like a physical keepsake book—featuring a passlock vault gate, realistic 3D spine-hinged page flipping, Web Audio music & sound effects, interactive birthday candles (click or microphone blow detection), an editorial birthday letter, a wax-sealed secret photo & **Favourite Photos** gallery, a **Best Videos** table, and interactive surprise notes loaded from a dedicated `notes/` folder.
+An interactive, responsive birthday wish website designed like a physical keepsake book—featuring a passlock vault gate, realistic 3D spine-hinged page flipping, Web Audio music & sound effects, interactive birthday candles (click or microphone blow detection), an editorial birthday letter, a wax-sealed secret photo & **Favourite Photos** gallery, a **Best Videos** table, interactive surprise notes loaded from a dedicated `notes/` folder, and a designed closing back cover.
 
 ## Folder Structure
 
@@ -21,7 +21,7 @@ Birthday_Website/
 │   ├── note_4.js
 │   └── README.txt
 └── assets/
-    ├── photos/                # Drop photo_cover.jpg, photo_secret.jpg, photo_1.jpg, photo_2.jpg, ...
+    ├── photos/                # Drop front_1.jpg–front_3.jpg, funny_1.jpg, first_1.jpg, first_2.jpg, ...
     ├── music/                 # Drop birthday-song.mp3 (or .ogg)
     └── videos/                # Drop video_1.mp4, video_2.mp4, video_3.mp4, ...
 ```
@@ -37,17 +37,16 @@ python -m http.server 8080
 Then visit `http://localhost:8080`.
 
 - **Default Passcode:** `1215` (configurable in `config/site-config.js`).
-- Set `gate.showDemoUnlock: false` in `config/site-config.js` before gifting if you want to hide the 1-click preview button.
 
 ## How to Drop In Your Own Files
 
 1. **Photos (`assets/photos/`):**
-   - Drop images using sequential names: `photo_cover.jpg`, `photo_secret.jpg`, `photo_1.jpg`, `photo_2.jpg`, `photo_3.jpg`, `photo_4.jpg` (`.jpg`, `.jpeg`, `.png`, or `.webp` are auto-detected; built-in `.svg` files act as automatic placeholders).
+   - Add `front_1.jpg`, `front_2.jpg`, and `front_3.jpg` for the three-photo front cover, and `funny_1.jpg` for the single funny photo on the back cover. Add `first_1.jpg` for the lock screen portrait and `first_2.jpg` for the photo inside the book. Add `photo_secret.jpg` and `photo_1.jpg` through `photo_4.jpg` for the secret and favourite photo gallery. `.jpg`, `.jpeg`, `.png`, and `.webp` are detected automatically.
    - Update captions, dates, and titles in `config/site-config.js` under `favouritePhotos` and `secretPhoto`.
 
 2. **Videos (`assets/videos/`):**
    - Drop videos using sequential names: `video_1.mp4`, `video_2.mp4`, `video_3.mp4`, `video_4.mp4` (`.mp4` or `.webm`).
-   - Update titles, vibes, and durations in `config/site-config.js` under `videos` to populate the **Best Videos** table on Page 4.
+   - Update titles, vibes, and durations in `config/site-config.js` under `videos` to populate the **Best Videos** table on Page 5.
 
 3. **Notes (`notes/`):**
    - Edit `notes/note_1.js`, `notes/note_2.js`, etc., or duplicate them as `note_5.js`, `note_6.js`, ...
@@ -56,9 +55,10 @@ Then visit `http://localhost:8080`.
 4. **Music (`assets/music/`):**
    - Drop `birthday-song.mp3` into `assets/music/`. If no MP3 is present yet, the floating music pill plays the built-in Web Audio celesta/starlight synthesizer.
 
-## Navigating Secretbook
+## Navigating Birthday Secretbook
 
-- Flip between the 4 pages like a real book using the curled **page corners** on the bottom-left/bottom-right edges, **Flip Back / Flip Page** at the bottom, mobile touch swipe, or `←` / `→` arrow keys.
+- Read through six pages, starting and ending with designed front and back covers. Turn pages by dragging across the spread, swiping on touch screens, using the curled page corners, or pressing `←` / `→` arrow keys.
+- The phone layout uses tighter spacing and type sizes, while keeping each section scrollable and readable.
 
 ## Changing the Background Color
 

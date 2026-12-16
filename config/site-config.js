@@ -4,14 +4,17 @@
  * ============================================================================
  * HOW TO DROP IN YOUR OWN FILES:
  * 1. Photos (assets/photos/):
- *    Drop photos named `photo_cover.jpg`, `photo_secret.jpg`, `photo_1.jpg`,
+ *    Drop photos named `front_1.jpg` through `front_3.jpg` (front cover),
+ *    `funny_1.jpg` (single back cover photo),
+ *    `first_1.jpg` (lock portrait), `first_2.jpg` (inside the book),
+ *    `photo_cover.jpg`, `photo_secret.jpg`, `photo_1.jpg`,
  *    `photo_2.jpg`, `photo_3.jpg`, `photo_4.jpg` (supports .jpg/.png/.webp).
  *    Built-in .svg files display automatically until you add real photos!
  * 2. Music (assets/music/):
  *    Drop `birthday-song.mp3` (or .ogg) into assets/music/.
  * 3. Videos (assets/videos/):
  *    Drop `video_1.mp4`, `video_2.mp4`, `video_3.mp4`, `video_4.mp4` (or .webm)
- *    into assets/videos/ for the Best Videos table on Page 4.
+ *    into assets/videos/ for the Best Videos table on Page 5.
  * 4. Notes (notes/):
  *    Edit or add files in notes/ named `note_1.js`, `note_2.js`, `note_3.js`...
  *    The book automatically loads all sequential note_N.js files from notes/.
@@ -37,16 +40,14 @@ const SITE_CONFIG = {
   passcodeHint: "A special winter celebration date — December 15th (1215).",
 
   gate: {
-    badge: "Secretbook Vault • Edition No. 01",
-    title: "Secretbook",
-    subtitle: "Enter the secret combination to unseal your Secretbook.",
-    // Set to false before gifting if you want to hide the 1-click preview button
-    showDemoUnlock: true,
-    demoLabel: "Unlock Preview (1215)"
+    badge: "Birthday Secretbook • Edition No. 01",
+    title: "Birthday Secretbook",
+    subtitle: "Enter the secret combination to open your Birthday Secretbook.",
+    // Unlock preview and passcode hint controls are intentionally omitted from the gate.
   },
 
   // --------------------------------------------------------------------------
-  // 2. RECIPIENT & COVER DETAILS (PAGE 1)
+  // 2. RECIPIENT & BIRTHDAY PAGE DETAILS (PAGE 2)
   // --------------------------------------------------------------------------
   recipientName: "Elena",
   senderName: "With all my love, Maya",
@@ -57,7 +58,7 @@ const SITE_CONFIG = {
     headline: "Happy Birthday,",
     subheadline: "A little hardcover world of favourite photos, wishes, late-night laughs, and moments worth keeping forever.",
     // Looks for photo_cover.jpg / .png / .webp first, falls back to photo_cover.svg
-    photoBase: "./assets/photos/photo_cover",
+    photoBase: "./assets/photos/first_2",
     photoCaption: "Golden hour, warm coffee, and your favorite smile",
     photoDate: "Autumn 2026",
     candleCount: 5,
@@ -95,10 +96,10 @@ const SITE_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // 4. SPECIAL BIRTHDAY WISH LETTER (PAGE 2)
+  // 4. SPECIAL BIRTHDAY WISH LETTER (PAGE 3)
   // --------------------------------------------------------------------------
   letter: {
-    chapterLabel: "Page Two • The Birthday Letter",
+    chapterLabel: "Page Three • The Birthday Letter",
     stampDate: "DECEMBER 15, 2026",
     stampLocation: "Sealed with Warmth",
     salutation: "Dearest Elena,",
@@ -114,7 +115,7 @@ const SITE_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // 5. SECRET & FAVOURITE PHOTOS (PAGE 3)
+  // 5. SECRET & FAVOURITE PHOTOS (PAGE 4)
   // --------------------------------------------------------------------------
   secretPhoto: {
     title: "The Midnight Rooftop Polaroid",
@@ -166,7 +167,7 @@ const SITE_CONFIG = {
   ],
 
   // --------------------------------------------------------------------------
-  // 6. BEST VIDEOS TABLE (PAGE 4 — FROM assets/videos/video_1, video_2, ...)
+  // 6. BEST VIDEOS TABLE (PAGE 5 — FROM assets/videos/video_1, video_2, ...)
   // --------------------------------------------------------------------------
   // Drop video_1.mp4, video_2.mp4, video_3.mp4, video_4.mp4 into assets/videos/
   videos: [

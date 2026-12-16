@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Secretbook</title>
+  <title>Birthday Secretbook</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -40,6 +40,11 @@
     >
       <span class="play-icon" aria-hidden="true">▶</span>
       <span class="pause-icon" aria-hidden="true">❚❚</span>
+    </button>
+
+    <button id="musicCompactBtn" class="music-compact-btn" type="button" aria-label="Open music controls" aria-expanded="false">
+      <span class="compact-open" aria-hidden="true">♫</span>
+      <span class="compact-close" aria-hidden="true">×</span>
     </button>
 
     <div class="equalizer" aria-hidden="true">
@@ -110,9 +115,15 @@
         </div>
       </div>
 
-      <p id="gateBadge" class="gate-badge">Secretbook Vault • Edition No. 01</p>
-      <h1 id="gateTitle" class="gate-title">Secretbook</h1>
-      <p id="gateSubtitle" class="gate-subtitle">Enter the secret combination to unseal your Secretbook.</p>
+      <p id="gateBadge" class="gate-badge">Birthday Secretbook • Edition No. 01</p>
+      <h1 id="gateTitle" class="gate-title">Birthday Secretbook</h1>
+      <p id="gateSubtitle" class="gate-subtitle">Enter the secret combination to open your Birthday Secretbook.</p>
+
+      <figure class="gate-portrait-frame">
+        <span class="portrait-sparkle portrait-sparkle-left" aria-hidden="true">✦</span>
+        <img id="gatePortraitImg" src="./assets/photos/photo_cover.svg" alt="Birthday portrait" />
+        <span class="portrait-sparkle portrait-sparkle-right" aria-hidden="true">✦</span>
+      </figure>
 
       <!-- Dynamic 4-to-6 Digit Display -->
       <div id="pinDots" class="pin-dots" role="status" aria-label="Passcode entry progress"></div>
@@ -134,32 +145,27 @@
         <button class="key-btn key-action" type="button" data-action="backspace" aria-label="Backspace">⌫</button>
       </div>
 
-      <div class="gate-helpers">
-        <button id="hintBtn" class="text-link-btn" type="button" aria-expanded="false">Need a hint?</button>
-        <button id="demoUnlockBtn" class="demo-unlock-btn" type="button" hidden>Unlock Preview</button>
-      </div>
-      <div id="hintBox" class="hint-box" hidden></div>
     </section>
   </main>
 
   <!-- ========================================================================
-       2. INTERACTIVE 4-PAGE KEEPSAKE STORYBOOK
+       2. INTERACTIVE 6-PAGE KEEPSAKE STORYBOOK
        ======================================================================== -->
   <div id="storybookShell" class="storybook-shell" hidden aria-hidden="true">
     <header class="book-topbar">
       <div class="book-brand">
         <span class="brand-seal" aria-hidden="true">✦</span>
         <div>
-          <span class="brand-kicker">Secretbook</span>
+          <span class="brand-kicker">Birthday Secretbook</span>
           <strong id="topbarRecipient" class="brand-name">For Elena</strong>
         </div>
       </div>
 
       <div id="topbarChapterBadge" class="topbar-chapter-badge" aria-live="polite">
-        Page 1 of 4 • Cover &amp; Candles
+        Page 1 of 6 • Front Cover
       </div>
 
-      <button id="relockBtn" class="relock-btn" type="button" title="Lock Secretbook">
+      <button id="relockBtn" class="relock-btn" type="button" title="Lock Birthday Secretbook">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="11" width="18" height="11" rx="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -197,10 +203,32 @@
           <span class="corner-tip">Flip Page →</span>
         </button>
 
+        <!-- A proper printed front cover with the three front_1/front_2/front_3 portraits. -->
+        <section class="book-page is-active front-cover-page" data-page="1" aria-label="Front cover: Birthday Secretbook">
+          <div class="spread-grid front-cover-spread">
+            <div class="spread-leaf spread-left front-cover-title-panel">
+              <div class="front-cover-emblem" aria-hidden="true"><span>✦</span><small>LOVE • LAUGHTER • YOU</small></div>
+              <p class="front-cover-edition">A birthday keepsake • 2026</p>
+              <p class="front-cover-kicker">A little book made just for</p>
+              <h1 id="frontCoverRecipient">Elena</h1>
+              <p class="front-cover-subtitle">A collection of your brightest moments, the people who adore you, and all the lovely things still waiting ahead.</p>
+              <div class="front-cover-dedication"><span>With all my love</span><strong id="frontCoverSender">Maya</strong></div>
+              <div class="front-cover-open-hint"><span aria-hidden="true">✧</span> Open your birthday story</div>
+            </div>
+            <div class="spread-leaf spread-right front-cover-photo-panel" aria-label="Three birthday portraits">
+              <figure class="front-photo front-photo-main"><img id="frontCoverImg1" src="./assets/photos/photo_cover.svg" alt="Birthday cover portrait one" /><figcaption>A favorite kind of day</figcaption></figure>
+              <figure class="front-photo front-photo-small front-photo-two"><img id="frontCoverImg2" src="./assets/photos/photo_cover.svg" alt="Birthday cover portrait two" /></figure>
+              <figure class="front-photo front-photo-small front-photo-three"><img id="frontCoverImg3" src="./assets/photos/photo_cover.svg" alt="Birthday cover portrait three" /></figure>
+              <span class="front-cover-orbit orbit-one" aria-hidden="true">✧</span>
+              <span class="front-cover-orbit orbit-two" aria-hidden="true">✦</span>
+            </div>
+          </div>
+        </section>
+
         <!-- ================================================================
-             PAGE 1 — COVER / BIRTHDAY & INTERACTIVE CANDLES
+             PAGE 2 — BIRTHDAY & INTERACTIVE CANDLES
              ================================================================ -->
-        <section class="book-page is-active" data-page="1" aria-label="Page 1: Cover and Birthday Candles">
+        <section class="book-page" data-page="2" aria-label="Page 2: Birthday and Candles">
           <div class="spread-grid">
             <!-- Left Spread -->
             <div class="spread-leaf spread-left cover-leaf">
@@ -294,14 +322,14 @@
         </section>
 
         <!-- ================================================================
-             PAGE 2 — SPECIAL BIRTHDAY WISH LETTER
+             PAGE 3 — SPECIAL BIRTHDAY WISH LETTER
              ================================================================ -->
-        <section class="book-page" data-page="2" aria-label="Page 2: Birthday Wish Letter">
+        <section class="book-page" data-page="3" aria-label="Page 3: Birthday Wish Letter">
           <div class="spread-grid">
             <!-- Left Spread: Editorial Preface & Controls -->
             <div class="spread-leaf spread-left letter-preface-leaf">
               <div class="leaf-header-meta">
-                <span id="letterChapterLabel" class="chapter-pill">Page Two • The Birthday Letter</span>
+                <span id="letterChapterLabel" class="chapter-pill">Page Three • The Birthday Letter</span>
               </div>
 
               <div class="preface-card">
@@ -354,14 +382,14 @@
         </section>
 
         <!-- ================================================================
-             PAGE 3 — SECRET & FAVOURITE PHOTOS GALLERY
+             PAGE 4 — SECRET & FAVOURITE PHOTOS GALLERY
              ================================================================ -->
-        <section class="book-page" data-page="3" aria-label="Page 3: Secret and Favourite Photos">
+        <section class="book-page" data-page="4" aria-label="Page 4: Secret and Favourite Photos">
           <div class="spread-grid">
             <!-- Left Spread: Secret Wax-Sealed Photo -->
             <div class="spread-leaf spread-left secret-leaf">
               <div class="leaf-header-meta">
-                <span class="chapter-pill">Page Three • Favourite Photos</span>
+                <span class="chapter-pill">Page Four • Favourite Photos</span>
               </div>
 
               <h2 class="leaf-title">A Secret Favourite Photo</h2>
@@ -414,7 +442,6 @@
             <div class="spread-leaf spread-right gallery-leaf">
               <div class="gallery-header">
                 <div>
-                  <span class="chapter-pill">photo_1 — photo_4</span>
                   <h3 class="leaf-title">Favourite Photos</h3>
                 </div>
                 <span class="gallery-tip">Tap any photo to zoom</span>
@@ -426,15 +453,14 @@
         </section>
 
         <!-- ================================================================
-             PAGE 4 — BEST VIDEOS TABLE & INTERACTIVE NOTES DECK
+             PAGE 5 — BEST VIDEOS TABLE & INTERACTIVE NOTES DECK
              ================================================================ -->
-        <section class="book-page" data-page="4" aria-label="Page 4: Best Videos and Interactive Notes">
+        <section class="book-page" data-page="5" aria-label="Page 5: Best Videos and Interactive Notes">
           <div class="spread-grid">
             <!-- Left Spread: Best Videos Table -->
             <div class="spread-leaf spread-left videos-leaf">
               <div class="section-head-row">
                 <div>
-                  <span class="chapter-pill">Page Four • Best Videos</span>
                   <h2 class="leaf-title">Best Videos Table</h2>
                 </div>
                 <span class="date-pill">assets/videos/</span>
@@ -463,7 +489,6 @@
             <div class="spread-leaf spread-right notes-leaf">
               <div class="section-head-row">
                 <div>
-                  <span class="chapter-pill">Last Page • notes/ Folder</span>
                   <h2 class="leaf-title">Surprise Birthday Notes</h2>
                 </div>
                 <div class="notes-export-actions">
@@ -482,31 +507,31 @@
             </div>
           </div>
         </section>
+
+        <!-- Final leaf: the keepsake's back cover -->
+        <section class="book-page back-cover-page" data-page="6" aria-label="Page 6: Birthday Secretbook back cover">
+          <div class="spread-grid back-cover-spread">
+            <div class="spread-leaf spread-left back-cover-art">
+              <span class="back-cover-star" aria-hidden="true">✦</span>
+              <p class="back-cover-overline">A little book, a lot of love</p>
+              <h2>Keep this close.</h2>
+              <p>For the days that need a smile, open these pages and remember how loved you are.</p>
+              <div class="back-cover-rule"><span>♥</span></div>
+              <p class="back-cover-from" id="backCoverFrom">Made with love, Maya</p>
+            </div>
+            <div class="spread-leaf spread-right back-cover-photo-panel">
+              <span class="back-cover-photo-label">A memory to keep</span>
+              <figure class="back-funny-frame">
+                <img id="backFunnyPhoto" src="./assets/photos/photo_cover.svg" alt="A funny birthday memory" />
+                <figcaption>One of a kind, always.</figcaption>
+              </figure>
+              <p class="back-cover-signoff">Keep being wonderfully you, <span id="backCoverRecipient">Elena</span> ✨</p>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
 
-    <!-- Bottom Book Page-Flip Controls -->
-    <footer class="book-bottombar">
-      <button id="prevPageBtn" class="nav-arrow-btn" type="button">
-        <span aria-hidden="true">←</span>
-        <span>Flip Back</span>
-      </button>
-
-      <div class="page-dots-wrap">
-        <div class="page-dots" aria-hidden="true">
-          <span class="page-dot is-active" data-dot="1"></span>
-          <span class="page-dot" data-dot="2"></span>
-          <span class="page-dot" data-dot="3"></span>
-          <span class="page-dot" data-dot="4"></span>
-        </div>
-        <span id="pageIndicatorText" class="page-indicator-text">Page 1 of 4 • Cover &amp; Candles</span>
-      </div>
-
-      <button id="nextPageBtn" class="nav-arrow-btn" type="button">
-        <span>Flip Page</span>
-        <span aria-hidden="true">→</span>
-      </button>
-    </footer>
   </div>
 
   <!-- ========================================================================
